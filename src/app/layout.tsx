@@ -6,6 +6,8 @@ import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { Navbar } from "@/components/ui/Navbar";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { BackToTop } from "@/components/ui/BackToTop";
+import ParticleBackground from "@/components/animations/ParticleBackground";
+import { ScrollIndicator } from "@/components/animations/ScrollIndicator";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,14 +41,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-br">
+    <html lang="pt-br" className="dark">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${anton.variable} ${inter.variable} antialiased`}
       >
         {/* <CustomCursor/> */}
         <LanguageProvider>
           <Navbar />
+          <ParticleBackground/>
           <SmoothScroll>
+            <ScrollIndicator/>
             <BackToTop/>
             <main>
               {children}
