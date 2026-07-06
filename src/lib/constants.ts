@@ -6,7 +6,7 @@ export const PROJECTS = [
     descEn: "complete system with Java / Angular", 
     color: "bg-zinc-900",
     tech: ["Java", "Spring", "Angular", "PostgreSQL"],
-    image: "",
+    image: "logo-mask.svg",
     comingSoon: true,
     link: ""
   },
@@ -17,7 +17,7 @@ export const PROJECTS = [
     descEn: "Hardware Analysis & Benchmarking Platform",
     color: "bg-zinc-800",
     tech: ["Next.js", "Tailwind", "Redis",],
-    image: "",
+    image: "logo-mask.svg",
     comingSoon: true,
     link: "#"
   },
@@ -28,7 +28,7 @@ export const PROJECTS = [
     descEn: "Financial management dashboard",
     color: "bg-zinc-700",
     tech: ["React", "Node.js", "PostgreSQL"],
-    image: "",
+    image: "logo-mask.svg",
     comingSoon: true,
     link: "#"
   },

@@ -4,7 +4,6 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export const translations = {
   pt: {
-    systemBoot: "[SISTEMA]: INICIALIZANDO_NÚCLEO_V2.026...",
     systemStatus: "Status: Conectado / Porta: 3000",
     loading: "Carregando Ativos...",
     heroSubtitle: "Arquitetando Soluções Digitais",
@@ -12,7 +11,7 @@ export const translations = {
     nav: { projects: "Projetos", about: "Sobre", contact: "Contato" },
 
     // ABOUT SECTION
-    aboutSubtitle: "02. ORIGEM_DO_SISTEMA",
+    aboutSubtitle: "ORIGEM_DO_SISTEMA",
     aboutTitle: "Arquitetura & Evolução",
     aboutBio: "Desenvolvedor Full Stack apaixonado por resolver problemas complexos com código limpo. Foco na criação de sistemas escaláveis e interfaces de alta performance que conectam criatividade com engenharia.",
     timeline: [
@@ -31,10 +30,14 @@ export const translations = {
     waMessage: "Olá Luiz! Vi seu portfólio e gostaria de conversar sobre uma oportunidade/projeto.",
     btnEmail: "E-mail",
 
+    headers: {
+      projects: { step: "01", subtitle: "ARQUITETURA_EM_ESCALA", title: "Projetos & Sistemas", status: "PROD_ACTIVE" },
+      about: { step: "02", subtitle: "ORIGEM_DO_SISTEMA", title: "Arquitetura & Evolução", status: "STABLE" },
+      contact: { step: "03", subtitle: "SYSTEM_CONNECT", title: "Vamos Construir Algo?", status: "LISTENING" }
+    }
 
   },
   en: {
-    systemBoot: "[SYSTEM]: INITIALIZING_CORE_V2.026...",
     systemStatus: "Status: Connected / Port: 3000",
     loading: "Loading Assets...",
     heroSubtitle: "Architecting Digital Solutions",
@@ -42,7 +45,7 @@ export const translations = {
     nav: { projects: "Projects", about: "About", contact: "Contact" },
 
     // ABOUT SECTION
-    aboutSubtitle: "02. SYSTEM_ORIGIN",
+    aboutSubtitle: "SYSTEM_ORIGIN",
     aboutTitle: "Architecture & Evolution",
     aboutBio: "Full Stack Developer passionate about solving complex problems with clean code. Focused on creating scalable systems and high-performance interfaces that bridge creativity and engineering.",
     timeline: [
@@ -59,6 +62,12 @@ export const translations = {
     btnWhatsapp: "Initialize Direct Link",
     waMessage: "Hi Luiz! I saw your portfolio and would like to chat about an opportunity/project.",
     btnEmail: "E-mail",
+
+    headers: {
+      projects: { step: "01", subtitle: "SCALE_ARCHITECTURE", title: "Projects & Systems", status: "PROD_ACTIVE" },
+      about: { step: "02", subtitle: "SYSTEM_ORIGIN", title: "Architecture & Evolution", status: "STABLE" },
+      contact: { step: "03", subtitle: "SYSTEM_CONNECT", title: "Let's Build Something?", status: "LISTENING" }
+    }
 
   }
 };

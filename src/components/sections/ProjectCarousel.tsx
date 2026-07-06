@@ -1,153 +1,160 @@
 'use client';
 
-import { useRef } from 'react';
+import React, { useRef } from 'react';
 import { gsap } from '@/lib/gsap';
 import { useGSAP } from '@gsap/react';
 import PROJECTS from '@/lib/constants';
-import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
-import { Lock } from 'lucide-react';
+import { ProjectCard } from './ProjectCard';
+import { SectionHeader } from '../ui/SectionHeader';
+import { Project } from '@/types/project'; 
 
-export const ProjectCarousel = () => {
-  const sectionRef = useRef<HTMLDivElement>(null);
+export const ProjectCarousel: React.FC = () => {
   const triggerRef = useRef<HTMLDivElement>(null);
-  const { lang } = useLanguage();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { lang, t } = useLanguage();
 
   useGSAP(() => {
+    const cards = gsap.utils.toArray<HTMLElement>(".spatial-card");
+    const totalCards = cards.length;
 
-    const match = gsap.matchMedia();
-    
-    //  ANIMAÇÃO PARA DESKTOP (Scroll Horizontal)
-    match.add("(min-width: 768px)", () => {
-      const totalWidth = sectionRef.current!.scrollWidth;
-      const windowWidth = window.innerWidth;
-      const scrollDistance = totalWidth - windowWidth;
+    if (totalCards === 0) return;
 
-      gsap.to(sectionRef.current, {
-        x: -scrollDistance,
-        ease: "none",
-        scrollTrigger: {
-          trigger: triggerRef.current,
-          start: "top top",
-          end: () => `+=${scrollDistance}`,
-          pin: true,
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        }
-      });
-    });
-
-    //  ANIMAÇÃO PARA MOBILE (Fade In Vertical Clássico)
-    match.add("(max-width: 767px)", () => {
-      const cards = gsap.utils.toArray<HTMLElement>('.project-card');
-      
-      cards.forEach((card) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: "top 85%", // O card anima quando atinge 85% da tela de baixo para cima
-          },
-          y: 50,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out"
+    // ==========================================
+    // 1. CONFIGURAÇÃO INICIAL (OS 3 ATOS ESPACIAIS)
+    // ==========================================
+    cards.forEach((card, i) => {
+      if (i === 0) {
+        // ATO I (Foco Inicial): Nasce no centro perfeito da leitura
+        gsap.set(card, { 
+          x: 0, y: 0, z: 0, 
+          rotateX: 0, rotateY: 0, rotateZ: 0, 
+          scale: 1, opacity: 1, filter: "blur(0px)", 
+          pointerEvents: "auto" 
         });
-      });
+      } else if (i % 3 === 1) {
+        // ATO II (Acoplamento Orbital): Espera na lateral DIREITA profunda girado no eixo Y
+        gsap.set(card, { 
+          x: "80%", y: 0, z: -800, 
+          rotateX: 0, rotateY: -35, rotateZ: -2, 
+          scale: 0.8, opacity: 0, filter: "blur(12px)", 
+          pointerEvents: "none" 
+        });
+      } else {
+        // ATO III (Inspeção Top-Down): Espera no ABISMO SUPERIOR girado no eixo X
+        gsap.set(card, { 
+          x: 0, y: "-60%", z: -1000, 
+          rotateX: -25, rotateY: 0, rotateZ: 2, 
+          scale: 0.7, opacity: 0, filter: "blur(16px)", 
+          pointerEvents: "none" 
+        });
+      }
     });
 
+    // ==========================================
+    // 2. TIMELINE MASTER (SYNCHRONIZED CAMERA RIG)
+    // ==========================================
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: triggerRef.current,
+        start: "top top",
+        end: `+=${totalCards * 130}%`, // Tempo de scroll estendido para leitura confortável
+        pin: true,
+        scrub: 1.2, // Scrub um pouco mais suave (1.2s) para dar peso espacial
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          // REGRA B: EMISSÃO DE TELEMETRIA PARA O THREE.JS (SEM ACOPLAMENTO BRUTO)
+          // Avisamos ao canvas WebGL onde o scroll está para ele girar a rede vetorial junto!
+          window.dispatchEvent(new CustomEvent('spatial-camera-update', {
+            detail: { progress: self.progress, velocity: self.getVelocity() }
+          }));
+        }
+      }
+    });
+
+    // ==========================================
+    // 3. COREOGRAFIA DE TRANSIÇÃO ENTRE OS NÓS
+    // ==========================================
+    for (let i = 0; i < totalCards - 1; i++) {
+      const currentCard = cards[i];
+      const nextCard = cards[i + 1];
+
+      // A) O Card Atual sai do foco (Voa para trás da câmera ou para a esquerda)
+      tl.to(currentCard, {
+        x: i % 2 === 0 ? "-40%" : "0%", // Alterna saída lateral ou mergulho
+        y: i % 2 === 0 ? 0 : "40%",
+        z: 500, // Atravessa a câmera para a frente
+        rotateY: i % 2 === 0 ? 25 : 0,
+        rotateX: i % 2 === 0 ? 0 : -20,
+        scale: 1.2,
+        opacity: 0,
+        filter: "blur(15px)",
+        pointerEvents: "none",
+        duration: 1,
+        ease: "power2.inOut"
+      }, `scene-${i}`);
+
+      // B) O Próximo Card assume a ZONA DE LEITURA ESTÁVEL (Regra A do Tech Lead)
+      tl.to(nextCard, {
+        x: 0, 
+        y: 0, 
+        z: 0,
+        rotateX: 0, // CRAVADO EM 0° PARA LEITURA CRISTALINA!
+        rotateY: 0,
+        rotateZ: 0,
+        scale: 1,
+        opacity: 1,
+        filter: "blur(0px)",
+        pointerEvents: "auto",
+        duration: 1,
+        ease: "power2.inOut"
+      }, `scene-${i}`);
+    }
   }, { scope: triggerRef });
 
   return (
-    <section id="projects" ref={triggerRef} className="relative overflow-hidden bg-black md:min-h-screen pt-24 md:pt-0">
-      
-      {/* TÍTULO MOBILE (Só aparece no celular para introduzir a seção) */}
-      <div className="md:hidden px-6 mb-10">
-         <h2 className="text-orange-500 font-mono text-sm tracking-[0.5em] uppercase mb-4 opacity-70">
-             {lang === 'pt' ? 'Portfólio' : 'Portfolio'}
-         </h2>
-         <h3 className="text-white font-anton text-5xl uppercase italic">
-            {lang === 'pt' ? 'Meus Trabalhos' : 'My Work'}
-         </h3>
+    <section 
+      id="projects" 
+      ref={triggerRef} 
+      className="relative w-full h-screen bg-gradient-to-b from-black via-[#0f172a] to-[#0f172a] overflow-hidden flex flex-col justify-between py-12 px-6 md:px-20"
+    >
+      {/* Luz Ambiental 3D de Fundo */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/10 blur-[160px] rounded-full pointer-events-none -z-10" />
+
+      {/* 1. Cabeçalho Padronizado da Seção */}
+      <div className="relative z-20 max-w-7xl mx-auto w-full shrink-0">
+        <SectionHeader 
+          step={t.headers?.projects?.step || "01"} 
+          subtitle={t.headers?.projects?.subtitle || "SCALE_ARCHITECTURE"} 
+          title={t.headers?.projects?.title || "Projetos & Sistemas"} 
+          status={t.headers?.projects?.status || "PROD_ACTIVE"}
+        />
       </div>
 
+      {/* 2. O Palco Espacial (Com perspectiva focal profunda de 2000px) */}
       <div 
-        ref={sectionRef} 
-        
-        className="flex flex-col md:flex-row md:h-screen items-center md:px-[5vw] w-full md:w-fit gap-10 md:gap-0 px-4 pb-20 md:pb-0 will-change-transform"
+        ref={stageRef} 
+        className="relative flex-1 w-full max-w-7xl mx-auto flex items-center justify-center [perspective:2000px] [transform-style:preserve-3d]"
       >
-        {PROJECTS.map((project, i) => (
+        {PROJECTS.map((project: Project, i: number) => (
           <div 
             key={project.id} 
-            // AJUSTE DE LARGURA: w-full no celular, w-[45vw] no desktop
-            className="project-card group relative shrink-0 w-full h-[60vh] md:w-[45vw] md:h-[65vh] md:mx-6 rounded-[30px] bg-zinc-950 border border-white/5 overflow-hidden shadow-2xl transition-[border-color,transform] duration-500 hover:border-white/20"
+            className="spatial-card absolute inset-0 m-auto w-full flex items-center justify-center will-change-transform"
           >
-            {/* FUNDO CONDICIONAL */}
-            {project.image && !project.comingSoon ? (
-               <Image
-                 src={project.image}
-                 alt={`Interface do projeto ${project.title}`}
-                 fill
-                 className="object-cover object-center opacity-40 group-hover:scale-105 group-hover:opacity-60 transition-all duration-700 ease-out"
-                 quality={90}
-               />
-             ) : (
-               <div className="absolute inset-0 tech-grid opacity-20" />
-             )}
-
-            {/* Overlay de Gradiente */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent z-10" />
-
-            <div className="relative z-20 h-full p-6 md:p-10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                      <span className="text-white/30 font-mono text-xl">0{i + 1}</span>
-                      <div className="h-px w-8 md:w-12 bg-white/20" />
-                  </div>
-                  
-                  {project.comingSoon && (
-                    <span className="px-4 py-1 border border-orange-500/50 text-orange-500 text-[10px] md:text-xs font-mono uppercase tracking-widest rounded-full bg-orange-500/10 backdrop-blur-md animate-pulse">
-                      {lang === 'pt' ? 'Em Breve' : 'Coming Soon'}
-                    </span>
-                  )}
-                </div>
-                
-                <h3 className="text-white text-5xl md:text-7xl font-anton italic tracking-tighter uppercase mt-6 drop-shadow-lg">
-                  {project.title}
-                </h3>
-              </div>
-
-              <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
-                <div className="max-w-xs">
-                  <p className="text-zinc-500 text-xs uppercase tracking-[0.2em] mb-2 font-bold">Tech Stack</p>
-                  <p className="text-white font-medium text-base md:text-lg uppercase line-clamp-2">{lang ==='pt' ? project.descPt : project.descEn}</p>
-                </div>
-                
-                {/*  ACESSIBILIDADE MOBILE: Botões w-full no celular para facilitar o clique */}
-                {!project.comingSoon ? (
-                  <a 
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-8 py-4 bg-white text-black font-bold uppercase text-sm rounded-none -skew-x-12 hover:bg-orange-500 hover:text-white transition-colors duration-300 inline-block w-full md:w-auto text-center"
-                  >
-                    <div className="skew-x-12">Explorar</div>
-                  </a>
-                ) : (
-                  <div className="px-6 py-4 bg-white/5 border border-white/10 text-white/30 font-bold uppercase text-xs md:text-sm rounded-none -skew-x-12 cursor-not-allowed inline-block backdrop-blur-md w-full md:w-auto text-center">
-                    <div className="skew-x-12 flex items-center justify-center gap-2">
-                      <span><Lock/></span> 
-                      {lang === 'pt' ? 'Bloqueado' : 'Locked'}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="absolute -inset-full top-0 block h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:animate-shine pointer-events-none z-30" />
+            {/* Componente 100% tipado sendo renderizado na coordenada vetorial */}
+            <ProjectCard project={project} index={i} lang={lang} />
           </div>
         ))}
+      </div>
+
+      {/* 3. Rodapé de Telemetria e HUD Espacial */}
+      <div className="relative z-20 max-w-7xl mx-auto w-full shrink-0 flex items-center justify-between font-mono text-xs text-slate-500 border-t border-white/5 pt-4 mt-auto">
+        <span className="flex items-center gap-2">
+          <span className="size-2 rounded-full bg-blue-400 animate-ping" />
+          SPATIAL RIG // AETHER-1 ARCHITECTURE
+        </span>
+        <span className="hidden md:inline-block">3-ACT ORBITAL CHOREOGRAPHY // Z-AXIS ENABLED</span>
+        <span>TOTAL_NODES: 0{PROJECTS.length}</span>
       </div>
     </section>
   );

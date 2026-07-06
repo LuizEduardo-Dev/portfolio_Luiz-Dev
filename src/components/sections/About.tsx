@@ -4,102 +4,112 @@ import { useRef } from 'react';
 import { gsap } from '@/lib/gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '@/context/LanguageContext';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { SystemTraceItem } from './SystemTraceItem';
+import { Cpu, ShieldCheck, Database, Layers } from 'lucide-react';
+import { TraceItemData } from '@/types/project';
 
 export const About = () => {
-  const container = useRef<HTMLElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const { t } = useLanguage();
 
   useGSAP(() => {
-    // 1. Anima a linha central "descendo" conforme o scroll
-    gsap.fromTo(lineRef.current,
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: container.current,
-          start: "top center",
-          end: "bottom center",
-          scrub: true,
-        }
-      }
-    );
-
-    // 2. Revela os itens da timeline um por um (Stagger)
-    gsap.fromTo(".timeline-item",
-      { opacity: 0, x: -50 },
+    // Animação de entrada dos cards de Log em Stagger
+    gsap.fromTo(".system-trace-item",
+      { opacity: 0, y: 40 },
       {
         opacity: 1,
-        x: 0,
-        stagger: 0.3,
-        duration: 1,
+        y: 0,
+        stagger: 0.15,
+        duration: 0.8,
         ease: "power3.out",
         scrollTrigger: {
-          trigger: container.current,
-          start: "top 60%", // Começa quando a seção chega a 60% da tela
+          trigger: containerRef.current,
+          start: "top 65%",
         }
       }
     );
-  }, { scope: container });
+
+    // Animação do painel de telemetria (Fade e scale suave)
+    gsap.fromTo(".telemetry-panel",
+      { opacity: 0, scale: 0.98 },
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 80%",
+        }
+      }
+    );
+  }, { scope: containerRef });
 
   return (
-    <section id="about" ref={container} className="relative min-h-screen w-full bg-zinc-950 py-32 px-6 md:px-20 overflow-hidden">
+    <section id="about" ref={containerRef} className="relative w-full bg-[#0f172a] py-32 px-6 md:px-20 overflow-hidden">
+      
+      <div className="max-w-6xl mx-auto">
+        
+        {/* 1. Cabeçalho Padronizado */}
+        <SectionHeader 
+          step={t.headers?.about?.step || "02"} 
+          subtitle={t.headers?.about?.subtitle || "SYSTEM_ORIGIN"} 
+          title={t.headers?.about?.title || "Arquitetura & Evolução"} 
+          status={t.headers?.about?.status || "STABLE"}
+        />
 
-      {/* Título da Seção */}
-      <div className="max-w-4xl mx-auto mb-20">
-        <h2 className="text-orange-500 font-mono text-sm tracking-[0.5em] uppercase mb-4 opacity-70">
-          {t.aboutSubtitle}
-        </h2>
-        <h3 className="text-white font-anton text-5xl md:text-7xl uppercase italic">
-          {t.aboutTitle}
-        </h3>
-        <p className="text-zinc-400 mt-6 max-w-2xl font-inter text-lg leading-relaxed">
-          {t.aboutBio}
-        </p>
-      </div>
-
-      {/* Container da Timeline */}
-      <div className="relative max-w-4xl mx-auto pl-4 md:pl-10">
-
-        {/* A Linha Vertical (Fibra Ótica) */}
-        <div className="absolute top-0 left-[15px] md:left-[39px] w-[2px] h-full bg-white/10 origin-top">
-          {/* A linha laranja que "preenche" via GSAP */}
-          <div ref={lineRef} className="w-full h-full bg-orange-500 origin-top shadow-[0_0_15px_#f97316]" />
-        </div>
-
-        {/* Itens da Timeline */}
-        <div className="flex flex-col gap-12">
-          {t.timeline.map((item, index) => (
-            <div key={index} className="timeline-item relative pl-10 md:pl-16 group cursor-pointer active:scale-[0.98] transition-transform md:active:scale-100">
-
-              <div className="absolute left-[-5px] md:left-[-1px] top-2 w-3 h-3">
-
-                <div className="absolute inset-0 rounded-full bg-zinc-900 border-2 border-orange-500 group-hover:bg-orange-500 transition-colors duration-300" />
-
-                <div className="absolute inset-[-4px] rounded-full bg-orange-500 blur-[6px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              </div>
-
-              <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-6">
-                <span className="text-orange-500 font-mono text-xl md:text-2xl font-bold">
-                  {item.year}
-                </span>
-                <h4 className="text-white text-xl md:text-2xl font-anton uppercase tracking-wide group-hover:text-orange-400 transition-colors">
-                  {item.title}
-                </h4>
-              </div>
-
-
-              <div className="max-h-0 opacity-0 group-hover:max-h-[300px] group-hover:opacity-100 transition-all duration-500 ease-out will-change-[max-height,opacity] overflow-hidden">
-                <p className="text-zinc-400 font-inter mt-4 leading-relaxed max-w-2xl border-l border-white/10 pl-4 py-2">
-                  {item.desc}
-                </p>
-              </div>
-
+        {/* 2. Painel de Diagnóstico Core (A inovação que distancia da V1) */}
+        <div className="telemetry-panel mb-20 p-6 md:p-8 bg-slate-900/60 border border-white/10 rounded-3xl backdrop-blur-md shadow-2xl">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 font-mono">
+            
+            <div className="flex flex-col border-r border-white/5 pr-4">
+              <span className="text-slate-500 text-[10px] tracking-widest uppercase flex items-center gap-1.5 mb-1">
+                <Cpu size={14} className="text-orange-500"/> SYSTEM_UPTIME
+              </span>
+              <span className="text-white text-2xl md:text-3xl font-bold">4+ ANOS</span>
+              <span className="text-slate-400 text-xs mt-1">Since 2022 // EDSystems</span>
             </div>
-          ))}
+
+            <div className="flex flex-col md:border-r border-white/5 pr-4">
+              <span className="text-slate-500 text-[10px] tracking-widest uppercase flex items-center gap-1.5 mb-1">
+                <Database size={14} className="text-blue-400"/> CORE_BACKEND
+              </span>
+              <span className="text-white text-2xl md:text-3xl font-bold">JAVA / SPRING</span>
+              <span className="text-slate-400 text-xs mt-1">Multitenant & API REST</span>
+            </div>
+
+            <div className="flex flex-col border-r md:border-r-0 border-white/5 pr-4 mt-4 md:mt-0">
+              <span className="text-slate-500 text-[10px] tracking-widest uppercase flex items-center gap-1.5 mb-1">
+                <Layers size={14} className="text-emerald-400"/> FRONTEND_WEB
+              </span>
+              <span className="text-white text-2xl md:text-3xl font-bold">TS & REACT</span>
+              <span className="text-slate-400 text-xs mt-1">Next.js 15 & Angular</span>
+            </div>
+
+            <div className="flex flex-col mt-4 md:mt-0">
+              <span className="text-slate-500 text-[10px] tracking-widest uppercase flex items-center gap-1.5 mb-1">
+                <ShieldCheck size={14} className="text-purple-400"/> DEGREE_STATUS
+              </span>
+              <span className="text-white text-2xl md:text-3xl font-bold">B.S. COMP SCI</span>
+              <span className="text-slate-400 text-xs mt-1">FACENS // 2026</span>
+            </div>
+
+          </div>
+
+          {/* Bio em Estilo de Resumo do Sistema */}
+          <div className="mt-8 pt-6 border-t border-white/5 font-inter text-slate-300 text-base md:text-lg leading-relaxed max-w-4xl">
+            <p>{t.aboutBio}</p>
+          </div>
         </div>
+
+        {/* 3. A Esteira de Logs (Antiga Timeline) */}
+        <div className="relative pl-0 md:pl-4 border-l-0 md:border-l border-slate-800/80 space-y-8">
+          {t.timeline.map((item: TraceItemData, index: number) => (
+            <SystemTraceItem key={index} item={item} index={index} />
+          ))} 
+        </div>
+
       </div>
     </section>
   );
