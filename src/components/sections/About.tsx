@@ -6,7 +6,7 @@ import { gsap } from '@/lib/gsap';
 import { useLanguage } from '@/context/LanguageContext';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
-import { DISTANCE, DURATION, EASE, SCROLL, STAGGER } from '@/lib/motion/tokens';
+import { CAMERA_PITCH, DISTANCE, DURATION, EASE, SCROLL, STAGGER } from '@/lib/motion/tokens';
 import type { TraceItemData } from '@/types/project';
 import { SystemTraceItem } from './SystemTraceItem';
 
@@ -20,20 +20,30 @@ export function About() {
     const container = containerRef.current;
     if (!container || !full) return; // reduced-motion: estado final estático
 
-    // Transição contínua de entrada (Projects -> About) sem fundo fixo.
+    // Transição 3D "Camera Pitch" na entrada (Projects -> About): emerge inclinado e crava em 0°.
     if (!mobile) {
       gsap.fromTo(
         '.about-stage',
-        { y: DISTANCE.lg, scale: 0.97, autoAlpha: 0.25 },
+        {
+          y: DISTANCE.lg,
+          z: CAMERA_PITCH.depthZ,
+          rotateX: CAMERA_PITCH.enterRotateX,
+          scale: 0.92,
+          autoAlpha: 0.15,
+          transformPerspective: CAMERA_PITCH.perspective,
+          transformOrigin: '50% 0%',
+        },
         {
           y: 0,
+          z: 0,
+          rotateX: 0,
           scale: 1,
           autoAlpha: 1,
           ease: EASE.out,
           scrollTrigger: {
             trigger: container,
             start: 'top bottom',
-            end: 'top 45%',
+            end: 'top 30%',
             scrub: SCROLL.scrub,
           },
         },

@@ -8,7 +8,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useIsDesktop } from '@/lib/motion/hooks/useMediaQuery';
 import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
 import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
-import { DISTANCE, EASE, SCROLL } from '@/lib/motion/tokens';
+import { CAMERA_PITCH, DISTANCE, EASE, SCROLL } from '@/lib/motion/tokens';
 import { ProjectCard } from './ProjectCard';
 
 const ORBITAL_HALO =
@@ -34,12 +34,22 @@ export function ProjectCarousel() {
       const total = cards.length;
       if (total === 0) return;
 
-      // Transição de entrada (ProfileReveal -> Projects) antes de o pin travar no topo.
+      // Transição de entrada (ProfileReveal -> Projects) com leve Camera Pitch antes de o pin travar.
       gsap.fromTo(
         '.projects-stage-shell',
-        { y: DISTANCE.lg, scale: 0.94, autoAlpha: 0.2 },
+        {
+          y: DISTANCE.lg,
+          z: CAMERA_PITCH.depthZ * 0.6,
+          rotateX: CAMERA_PITCH.enterRotateX * 0.65,
+          scale: 0.93,
+          autoAlpha: 0.15,
+          transformPerspective: CAMERA_PITCH.perspective,
+          transformOrigin: '50% 0%',
+        },
         {
           y: 0,
+          z: 0,
+          rotateX: 0,
           scale: 1,
           autoAlpha: 1,
           ease: EASE.out,
@@ -54,9 +64,15 @@ export function ProjectCarousel() {
 
       gsap.fromTo(
         '.orbital-backdrop',
-        { scale: 0.85, autoAlpha: 0 },
+        {
+          scale: 0.85,
+          rotateX: -CAMERA_PITCH.backdropTiltX * 0.5,
+          autoAlpha: 0,
+          transformPerspective: CAMERA_PITCH.perspective,
+        },
         {
           scale: 1,
+          rotateX: 0,
           autoAlpha: 1,
           ease: EASE.out,
           scrollTrigger: {
@@ -145,17 +161,45 @@ export function ProjectCarousel() {
         );
       }
 
-      // Breve respiro no último card e saída suave para entregar a About.
-      tl.to({}, { duration: 0.25 }).to(
-        ['.projects-stage-shell', '.orbital-backdrop'],
-        {
-          y: -DISTANCE.md,
-          scale: 0.95,
-          autoAlpha: 0.15,
-          ease: EASE.inOut,
-          duration: 0.35,
-        },
-      );
+      // Breve respiro no último card e saída em Camera Pitch 3D (eixo X + Z) para entregar a About.
+      tl.to({}, { duration: 0.25 })
+        .to(
+          '.projects-stage-shell',
+          {
+            rotateX: CAMERA_PITCH.exitRotateX,
+            z: CAMERA_PITCH.depthZ,
+            y: -DISTANCE.lg,
+            scale: 0.9,
+            autoAlpha: 0.08,
+            transformPerspective: CAMERA_PITCH.perspective,
+            transformOrigin: '50% 85%',
+            ease: EASE.inOut,
+            duration: 0.45,
+          },
+          'projects-exit',
+        )
+        .to(
+          '.orbital-backdrop',
+          {
+            rotateX: CAMERA_PITCH.backdropTiltX,
+            scale: 1.25,
+            autoAlpha: 0,
+            transformPerspective: CAMERA_PITCH.perspective,
+            ease: EASE.inOut,
+            duration: 0.45,
+          },
+          'projects-exit',
+        )
+        .to(
+          '.projects-chrome',
+          {
+            y: -DISTANCE.sm,
+            autoAlpha: 0,
+            ease: EASE.inOut,
+            duration: 0.35,
+          },
+          'projects-exit',
+        );
     },
     [spatial],
   );
@@ -224,7 +268,7 @@ export function ProjectCarousel() {
       </div>
 
       {/* 1. Cabeçalho da seção */}
-      <div className={`relative z-20 mx-auto w-full max-w-6xl ${spatial ? 'shrink-0 [&>div]:mb-6' : ''}`}>
+      <div className={`projects-chrome relative z-20 mx-auto w-full max-w-6xl ${spatial ? 'shrink-0 [&>div]:mb-6' : ''}`}>
         <SectionHeader
           step={t.headers.projects.step}
           subtitle={t.headers.projects.subtitle}
@@ -255,7 +299,7 @@ export function ProjectCarousel() {
 
       {/* 3. HUD inferior de progresso (desktop espacial) */}
       {spatial && (
-        <div className="relative z-20 mx-auto mt-4 flex w-full max-w-6xl shrink-0 items-center justify-between gap-6 border-t border-line/60 pt-4 font-mono text-[11px] tracking-[0.18em] text-text-muted">
+        <div className="projects-chrome relative z-20 mx-auto mt-4 flex w-full max-w-6xl shrink-0 items-center justify-between gap-6 border-t border-line/60 pt-4 font-mono text-[11px] tracking-[0.18em] text-text-muted">
           <span className="hidden sm:inline-block">{t.projectsUi.scrollHint}</span>
           <div className="h-px flex-1 overflow-hidden bg-line/80">
             <div
