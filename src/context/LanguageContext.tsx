@@ -93,6 +93,18 @@ export const translations = {
     btnWhatsapp: "Iniciar Conexão Direta",
     waMessage: "Olá Luiz! Vi seu portfólio e gostaria de conversar sobre uma oportunidade/projeto.",
     btnEmail: "E-mail",
+    contactUi: {
+      statusBadge: "DISPONÍVEL PARA PROJETOS & CONTRATOS",
+      directLabel: "CONEXÃO DIRETA // WHATSAPP",
+      encryptedNote: "Roteamento protegido via Route Handler contra scraping.",
+      channelsLabel: "CANAIS DISPONÍVEIS",
+      protocol: "HTTPS // DIRETO",
+      integrity: "DISPONIBILIDADE VERIFICADA",
+      footerRole: "LUIZ EDUARDO // ENGENHEIRO FULL STACK",
+      footerBuilt: "NEXT.JS 15 · TYPESCRIPT · THREE.JS · GSAP",
+      footerStatus: "SISTEMA OPERACIONAL",
+      backToTopAria: "Voltar ao topo",
+    },
 
     headers: {
       projects: { step: "01", subtitle: "ARQUITETURA_EM_ESCALA", title: "Projetos & Sistemas", status: "PROD_ACTIVE" },
@@ -190,6 +202,18 @@ export const translations = {
     btnWhatsapp: "Initialize Direct Link",
     waMessage: "Hi Luiz! I saw your portfolio and would like to chat about an opportunity/project.",
     btnEmail: "E-mail",
+    contactUi: {
+      statusBadge: "OPEN FOR PROJECTS & CONTRACTS",
+      directLabel: "DIRECT LINK // WHATSAPP",
+      encryptedNote: "Protected routing via Route Handler to prevent scraping.",
+      channelsLabel: "AVAILABLE CHANNELS",
+      protocol: "HTTPS // DIRECT",
+      integrity: "AVAILABILITY VERIFIED",
+      footerRole: "LUIZ EDUARDO // FULL STACK ENGINEER",
+      footerBuilt: "NEXT.JS 15 · TYPESCRIPT · THREE.JS · GSAP",
+      footerStatus: "ALL SYSTEMS NOMINAL",
+      backToTopAria: "Back to top",
+    },
 
     headers: {
       projects: { step: "01", subtitle: "SCALE_ARCHITECTURE", title: "Projects & Systems", status: "PROD_ACTIVE" },

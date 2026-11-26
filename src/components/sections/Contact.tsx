@@ -1,214 +1,223 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { ArrowUpRight, Cpu, Github, Linkedin, Mail, Radio, ShieldCheck, Terminal } from 'lucide-react';
 import { gsap } from '@/lib/gsap';
-import { useGSAP } from '@gsap/react';
+import { Magnetic } from '@/components/animations/Magnetic';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useLanguage } from '@/context/LanguageContext';
-import { Github, Linkedin, Mail, Terminal, ArrowUpRight, ShieldCheck, Cpu, Radio } from 'lucide-react';
-import { SectionHeader } from '../ui/SectionHeader';
+import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
+import { CAMERA_PITCH, DISTANCE, DURATION, EASE, SCROLL, STAGGER } from '@/lib/motion/tokens';
 
 interface SocialNodeProps {
-  href: string;                  // Uma URL pura
-  icon: React.ReactNode;         // O ícone JSX do Lucide (ex: <Github />)
-  label: string;                 // O nome (ex: "LinkedIn")
-  address: string;               // O subtexto (ex: "/in/luiz-eduardo01")
-  status: string;                // Ex: "PORT_OPEN"
-  latency?: string;              // Ex: "24ms" (Opcional, com o sinal de ?)
+  href: string;
+  icon: ReactNode;
+  label: string;
+  address: string;
+  status: string;
 }
 
-
-
-export const Contact = () => {
+export function Contact() {
   const containerRef = useRef<HTMLElement>(null);
   const { t } = useLanguage();
 
-  useGSAP(() => {
-    // 1. Stagger cinemático de entrada
-    gsap.fromTo(".contact-reveal",
-      { opacity: 0, y: 30 },
-      {
-        opacity: 1,
-        y: 0,
-        stagger: 0.12,
-        duration: 0.8,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 70%",
-        }
-      }
-    );
+  useMotionContext(containerRef, ({ full, mobile }) => {
+    const container = containerRef.current;
+    if (!container || !full) return;
 
-    // 2. Animação contínua do radar de conexão
-    gsap.to(".radar-pulse", {
-      scale: 1.8,
-      opacity: 0,
-      repeat: -1,
-      duration: 2,
-      ease: "power1.out"
+    // Transição 3D "Camera Pitch" (About -> Contact) em sincronia com o Ato 5 do Stage 3D.
+    if (!mobile) {
+      gsap.fromTo(
+        '.contact-stage',
+        {
+          y: DISTANCE.lg,
+          z: CAMERA_PITCH.depthZ,
+          rotateX: CAMERA_PITCH.enterRotateX,
+          scale: 0.92,
+          autoAlpha: 0.15,
+          transformPerspective: CAMERA_PITCH.perspective,
+          transformOrigin: '50% 0%',
+        },
+        {
+          y: 0,
+          z: 0,
+          rotateX: 0,
+          scale: 1,
+          autoAlpha: 1,
+          ease: EASE.out,
+          scrollTrigger: {
+            trigger: container,
+            start: 'top bottom',
+            end: 'top 35%',
+            scrub: SCROLL.scrub,
+          },
+        },
+      );
+    }
+
+    gsap.from('.contact-reveal', {
+      autoAlpha: 0,
+      y: DISTANCE.md,
+      duration: DURATION.base,
+      ease: EASE.out,
+      stagger: STAGGER.base,
+      scrollTrigger: {
+        trigger: container,
+        start: 'top 75%',
+        once: true,
+      },
     });
-  }, { scope: containerRef });
+  });
 
   return (
-    <section 
-      id="contact" 
-      ref={containerRef} 
-      className="relative min-h-screen w-full bg-transparent py-32 px-6 md:px-20 flex flex-col justify-between overflow-hidden"
+    <section
+      id="contact"
+      ref={containerRef}
+      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-transparent px-6 py-28 md:px-12 lg:py-36"
     >
-      {/* Luz ambiental de fundo (Glow Azul/Laranja) */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-[300px] h-[300px] bg-orange-500/10 blur-[100px] rounded-full pointer-events-none" />
+      <div className="contact-stage relative z-10 mx-auto my-auto w-full max-w-6xl will-change-transform">
+        <SectionHeader
+          step={t.headers.contact.step}
+          subtitle={t.headers.contact.subtitle}
+          title={t.headers.contact.title}
+          status={t.headers.contact.status}
+        />
 
-      <div className="relative z-10 max-w-6xl mx-auto w-full my-auto">
-        
-        {/* Cabeçalho Limpo */}
-        <div className="contact-reveal">
-          <SectionHeader
-            step={t.headers?.contact?.step || "03"}
-            subtitle={t.headers?.contact?.subtitle || "SYSTEM_CONNECT"}
-            title={t.headers?.contact?.title || "Vamos Construir Algo?"}
-            status={t.headers?.contact?.status || "LISTENING"}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start mt-8">
-
-          {/* Lado Esquerdo: Console de Conexão Direta (5 Colunas) */}
-          <div className="lg:col-span-5 flex flex-col justify-between h-full">
+        <div className="mt-8 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Esquerda: status, descrição e CTA protegido do WhatsApp */}
+          <div className="flex h-full flex-col justify-between lg:col-span-5">
             <div>
-              {/* Painel de Status de Rede */}
-              <div className="contact-reveal flex items-center gap-3 p-3 bg-slate-900/80 border border-white/10 rounded-xl mb-6 font-mono text-xs text-slate-300">
-                <div className="relative flex items-center justify-center size-4">
-                  <span className="radar-pulse absolute size-full rounded-full bg-emerald-500/50"></span>
-                  <span className="size-2 rounded-full bg-emerald-500"></span>
-                </div>
-                <span>PORT_3000 // OPEN_FOR_CONTRACTS</span>
+              <div className="contact-reveal mb-6 inline-flex items-center gap-3 rounded-full border border-line bg-surface/80 px-4 py-2 font-mono text-[11px] tracking-[0.18em] text-text-muted backdrop-blur-md">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-blue-300" />
+                <span>{t.contactUi.statusBadge}</span>
               </div>
 
-              <p className="contact-reveal text-slate-300 font-inter text-base md:text-lg leading-relaxed mb-8">
+              <p className="contact-reveal mb-8 text-base leading-relaxed text-text-muted md:text-lg">
                 {t.contactDesc}
               </p>
             </div>
 
-            {/* O Botão de Execução do WhatsApp */}
-            <div className="contact-reveal pt-4">
-              <a
-                href="/api/whatsapp"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative w-full flex items-center justify-between p-5 bg-slate-900 hover:bg-slate-800 text-white font-mono rounded-2xl border border-orange-500/40 hover:border-orange-500 transition-all duration-300 shadow-[0_0_30px_rgba(249,115,22,0.15)] overflow-hidden"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-orange-500/10 text-orange-500 rounded-xl group-hover:scale-110 group-hover:bg-orange-500 group-hover:text-slate-950 transition-all">
-                    <Terminal size={22} />
+            <div className="contact-reveal pt-2">
+              <Magnetic strength={0.16} className="w-full">
+                <a
+                  href="/api/whatsapp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex w-full items-center justify-between rounded-2xl border border-blue-500/45 bg-surface/90 p-5 text-text backdrop-blur-xl transition-colors duration-300 hover:border-blue-300 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-900/50 text-blue-300 transition-colors group-hover:bg-blue-500 group-hover:text-text">
+                      <Terminal aria-hidden="true" size={20} />
+                    </div>
+                    <div className="flex flex-col text-left">
+                      <span className="font-mono text-[10px] tracking-[0.18em] text-text-muted uppercase">
+                        {t.contactUi.directLabel}
+                      </span>
+                      <span className="mt-0.5 text-lg font-medium tracking-tight text-text transition-colors group-hover:text-blue-300 md:text-xl">
+                        {t.btnWhatsapp}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col text-left">
-                    <span className="text-[10px] text-slate-400 font-mono">EXC // DIRECT_LINK</span>
-                    <span className="font-anton uppercase text-xl tracking-wider text-white group-hover:text-orange-400 transition-colors">
-                      {t.btnWhatsapp}
-                    </span>
-                  </div>
-                </div>
-                
-                <ArrowUpRight size={22} className="text-orange-500 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </a>
-              <span className="inline-block mt-2 font-mono text-[10px] text-slate-500">
-                * Encrypted routing to prevent scraping.
-              </span>
+
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    size={20}
+                    className="text-blue-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+              </Magnetic>
+              <p className="mt-2.5 font-mono text-[11px] text-text-muted/80">
+                * {t.contactUi.encryptedNote}
+              </p>
             </div>
           </div>
 
-          {/* Lado Direito: Nodes de Rede / Socials (7 Colunas) */}
-          <div className="lg:col-span-7 flex flex-col gap-4">
-            
-            <div className="contact-reveal flex items-center justify-between pb-2 border-b border-white/5 font-mono text-xs text-slate-500">
-              <span className="flex items-center gap-1.5"><Radio size={14}/> AVAILABLE_NODES</span>
-              <span>PROTOCOL // HTTPS_SSH</span>
+          {/* Direita: canais diretos */}
+          <div className="flex flex-col gap-4 lg:col-span-7">
+            <div className="contact-reveal flex items-center justify-between border-b border-line/70 pb-3 font-mono text-[11px] tracking-[0.18em] text-text-muted uppercase">
+              <span className="flex items-center gap-2">
+                <Radio aria-hidden="true" size={14} className="text-blue-300" />
+                {t.contactUi.channelsLabel}
+              </span>
+              <span>{t.contactUi.protocol}</span>
             </div>
 
             <SocialNode
               href="mailto:luizeduardo252017@gmail.com"
-              icon={<Mail size={24} />}
-              label={t.btnEmail || "E-mail"}
+              icon={<Mail aria-hidden="true" size={20} />}
+              label={t.btnEmail}
               address="luizeduardo252017@gmail.com"
-              status="SSL_SECURED"
-              latency="12ms"
+              status="SMTP // TLS"
             />
             <SocialNode
               href="https://linkedin.com/in/luiz-eduardo01"
-              icon={<Linkedin size={24} />}
+              icon={<Linkedin aria-hidden="true" size={20} />}
               label="LinkedIn"
               address="/in/luiz-eduardo01"
-              status="PORT_OPEN"
-              latency="24ms"
+              status="PROFILE"
             />
             <SocialNode
               href="https://github.com/LuizEduardo-Dev"
-              icon={<Github size={24} />}
+              icon={<Github aria-hidden="true" size={20} />}
               label="GitHub"
               address="/LuizEduardo-Dev"
-              status="REPO_ACTIVE"
-              latency="8ms"
+              status="REPOS"
             />
 
-            {/* Banner de Segurança Industrial */}
-            <div className="contact-reveal mt-4 p-4 bg-slate-900/40 border border-white/5 rounded-xl flex items-center justify-between font-mono text-[11px] text-slate-400">
+            <div className="contact-reveal mt-2 flex items-center justify-between rounded-xl border border-line/70 bg-surface/65 px-4 py-3 font-mono text-[11px] text-text-muted backdrop-blur-md">
               <span className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-blue-400" /> SYSTEM INTEGRITY VERIFIED
+                <ShieldCheck aria-hidden="true" size={15} className="text-blue-300" />
+                {t.contactUi.integrity}
               </span>
-              <span className="text-slate-500">2026 // EDSystems</span>
+              <span>2026 // EDSystems</span>
             </div>
-
           </div>
-
         </div>
       </div>
 
-      {/* Footer Industrial */}
-      <div className="relative z-10 mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-500">
+      {/* Footer industrial */}
+      <footer className="relative z-10 mx-auto mt-20 flex w-full max-w-6xl flex-col items-center justify-between gap-4 border-t border-line/70 pt-8 font-mono text-[11px] tracking-[0.14em] text-text-muted md:flex-row">
         <div className="flex items-center gap-2">
-          <Cpu size={14} className="text-orange-500" />
-          <span>LUIZ EDUARDO // FULL STACK ENGINEER</span>
+          <Cpu aria-hidden="true" size={14} className="text-blue-300" />
+          <span>{t.contactUi.footerRole}</span>
         </div>
-        <span>BUILT WITH NEXT.JS 15, TS & GSAP</span>
-        <span>STATUS: ALL SYSTEMS NOMINAL</span>
-      </div>
+        <span>{t.contactUi.footerBuilt}</span>
+        <span className="text-blue-300">{t.contactUi.footerStatus}</span>
+      </footer>
     </section>
   );
-};
+}
 
-// Sub-componente evoluído: "SocialNode" com telemetria
-const SocialNode: React.FC<SocialNodeProps> = ({ href, icon, label, address, status, latency }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="contact-reveal group relative flex items-center justify-between p-5 bg-slate-900/50 hover:bg-slate-900 border border-white/5 hover:border-slate-700/80 rounded-2xl transition-all duration-300 overflow-hidden"
-  >
-    <div className="flex items-center gap-5">
-      <div className="p-3 bg-white/5 text-slate-400 group-hover:text-blue-400 group-hover:bg-blue-500/10 rounded-xl transition-all">
-        {icon}
-      </div>
-      <div className="flex flex-col">
-        <div className="flex items-center gap-3">
-          <span className="text-white font-anton uppercase text-xl tracking-wide group-hover:text-blue-400 transition-colors">
-            {label}
-          </span>
-          <span className="px-1.5 py-0.5 bg-slate-800 text-[9px] font-mono text-slate-400 rounded border border-white/5">
-            {status}
-          </span>
+function SocialNode({ href, icon, label, address, status }: SocialNodeProps) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="contact-reveal group flex items-center justify-between rounded-2xl border border-line bg-surface/75 p-5 backdrop-blur-xl transition-colors duration-300 hover:border-blue-500/45 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+    >
+      <div className="flex items-center gap-4">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface-2 text-text-muted transition-colors group-hover:border-blue-500/40 group-hover:text-blue-300">
+          {icon}
         </div>
-        <span className="text-slate-400 font-mono text-xs mt-0.5">{address}</span>
+        <div className="flex flex-col">
+          <div className="flex items-center gap-3">
+            <span className="text-lg font-medium tracking-tight text-text transition-colors group-hover:text-blue-300 md:text-xl">
+              {label}
+            </span>
+            <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-text-muted">
+              {status}
+            </span>
+          </div>
+          <span className="mt-0.5 font-mono text-xs text-text-muted">{address}</span>
+        </div>
       </div>
-    </div>
 
-    <div className="flex items-center gap-4 font-mono text-xs">
-      <span className="hidden sm:inline-block text-slate-600 group-hover:text-slate-400 transition-colors">
-        PING: {latency}
-      </span>
-      <div className="p-2 text-slate-600 group-hover:text-white group-hover:translate-x-1 transition-all">
-        <ArrowUpRight size={20} />
-      </div>
-    </div>
-  </a>
-);
+      <ArrowUpRight
+        aria-hidden="true"
+        size={18}
+        className="text-text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-300"
+      />
+    </a>
+  );
+}
