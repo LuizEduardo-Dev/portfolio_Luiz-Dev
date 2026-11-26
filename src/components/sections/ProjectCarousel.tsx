@@ -116,6 +116,7 @@ export function ProjectCarousel() {
 
       const tl = gsap.timeline({
         scrollTrigger: {
+          id: 'projects-pin',
           trigger: section,
           start: 'top top',
           end: `+=${total * SCROLL.projectsPerAct}%`,

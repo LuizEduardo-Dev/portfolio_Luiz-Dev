@@ -357,20 +357,43 @@ export function SceneStage() {
         'contact',
       );
       // Se a Home foi aberta via âncora (ex.: voltando do Case Study para /#projects),
-      // reposiciona após os pin-spacers existirem para não cair no meio do ProfileReveal.
+      // reposiciona após os pin-spacers e o layout estabilizarem para cair exatamente no alvo.
       const hash = window.location.hash;
       if (hash && hash.length > 1) {
-        const rafId = requestAnimationFrame(() => {
-          ScrollTrigger.refresh();
-          const target = document.getElementById(hash.slice(1));
-          if (!target) return;
-          if (lenis) {
-            lenis.scrollTo(target, { immediate: true });
-          } else {
-            target.scrollIntoView({ behavior: 'auto' });
-          }
+        const targetId = hash.slice(1);
+        let raf2 = 0;
+        const raf1 = requestAnimationFrame(() => {
+          raf2 = requestAnimationFrame(() => {
+            ScrollTrigger.refresh();
+            const pinnedStart =
+              targetId === 'projects'
+                ? ScrollTrigger.getById('projects-pin')?.start
+                : undefined;
+
+            if (typeof pinnedStart === 'number') {
+              if (lenis) {
+                lenis.scrollTo(pinnedStart, { immediate: true, force: true });
+              } else {
+                window.scrollTo({ top: pinnedStart, behavior: 'auto' });
+              }
+              ScrollTrigger.update();
+              return;
+            }
+
+            const target = document.getElementById(targetId);
+            if (!target) return;
+            if (lenis) {
+              lenis.scrollTo(target, { immediate: true, force: true });
+            } else {
+              target.scrollIntoView({ behavior: 'auto' });
+            }
+            ScrollTrigger.update();
+          });
         });
-        return () => cancelAnimationFrame(rafId);
+        return () => {
+          cancelAnimationFrame(raf1);
+          if (raf2) cancelAnimationFrame(raf2);
+        };
       }
     },
     [lang, lenis],
