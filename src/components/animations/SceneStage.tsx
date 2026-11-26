@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useLenis } from 'lenis/react';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { useLanguage } from '@/context/LanguageContext';
 import { useIsDesktop } from '@/lib/motion/hooks/useMediaQuery';
@@ -62,6 +63,7 @@ function measureActPositions(): Record<ActName, number> {
  */
 export function SceneStage() {
   const { lang } = useLanguage();
+  const lenis = useLenis();
   const scopeRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rigRef = useRef<SceneRigState>(createInitialRigState());
@@ -159,34 +161,34 @@ export function SceneStage() {
         'hero',
       );
 
-      // ATO 2 — profile: dolly-in forte + centralização, anéis expandem como portal
+      // ATO 2 — profile: dolly-in + centralização com núcleo recuado como aura atrás da foto
       tl.addLabel('profile', pos.profile).to(
         rig,
         {
           camX: 0.0,
           camY: 0.0,
-          camZ: 3.85,
+          camZ: 4.2,
           fov: 36,
           lookX: 0.0,
           lookY: 0.0,
           lookZ: 0.0,
           corePosX: 0.0,
           corePosY: 0.0,
-          corePosZ: -0.4,
+          corePosZ: -1.45,
           coreRotX: 0.6,
           coreRotY: 2.1,
           coreRotZ: -0.15,
-          coreScale: 1.22,
-          ringsScale: 1.45,
+          coreScale: 0.96,
+          ringsScale: 1.5,
           ringsRotX: 0.2,
           ringsRotY: 1.25,
           ringsRotZ: 0.15,
-          ringsOpacity: 0.65,
-          wireOpacity: 0.22,
+          ringsOpacity: 0.62,
+          wireOpacity: 0.2,
           uScrollProgress: 0.38,
           uNoiseStrength: 0.18,
           uDistortion: 1.1,
-          uFresnelIntensity: 1.85,
+          uFresnelIntensity: 1.8,
           duration: dProfile,
         },
         'profile',
@@ -354,8 +356,24 @@ export function SceneStage() {
         },
         'contact',
       );
+      // Se a Home foi aberta via âncora (ex.: voltando do Case Study para /#projects),
+      // reposiciona após os pin-spacers existirem para não cair no meio do ProfileReveal.
+      const hash = window.location.hash;
+      if (hash && hash.length > 1) {
+        const rafId = requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+          const target = document.getElementById(hash.slice(1));
+          if (!target) return;
+          if (lenis) {
+            lenis.scrollTo(target, { immediate: true });
+          } else {
+            target.scrollIntoView({ behavior: 'auto' });
+          }
+        });
+        return () => cancelAnimationFrame(rafId);
+      }
     },
-    [lang],
+    [lang, lenis],
   );
 
   return (

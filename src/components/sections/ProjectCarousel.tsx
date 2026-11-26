@@ -84,6 +84,14 @@ export function ProjectCarousel() {
         },
       );
 
+      const setActiveCard = (activeIdx: number) => {
+        cards.forEach((card, i) => {
+          const active = i === activeIdx;
+          card.style.pointerEvents = active ? 'auto' : 'none';
+          card.style.zIndex = active ? '20' : '10';
+        });
+      };
+
       // Posição inicial no eixo Z: card 0 no foco, demais aguardando ao fundo.
       cards.forEach((card, i) => {
         if (i === 0) {
@@ -92,7 +100,6 @@ export function ProjectCarousel() {
             z: 0,
             scale: 1,
             autoAlpha: 1,
-            pointerEvents: 'auto',
           });
         } else {
           gsap.set(card, {
@@ -100,10 +107,12 @@ export function ProjectCarousel() {
             z: -280,
             scale: 0.84,
             autoAlpha: 0,
-            pointerEvents: 'none',
           });
         }
       });
+      setActiveCard(0);
+
+      let currentActive = 0;
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -117,9 +126,14 @@ export function ProjectCarousel() {
             if (progressBarRef.current) {
               progressBarRef.current.style.transform = `scaleX(${self.progress})`;
             }
+            // Sincroniza pointerEvents/zIndex com o card visível no centro (sem janelas mortas).
+            const nextActive = Math.min(total - 1, Math.max(0, Math.round(tl.time())));
+            if (nextActive !== currentActive) {
+              currentActive = nextActive;
+              setActiveCard(nextActive);
+            }
             if (counterRef.current) {
-              const activeIdx = Math.min(total - 1, Math.floor(self.progress * total));
-              counterRef.current.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+              counterRef.current.textContent = `${String(nextActive + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
             }
           },
         },
@@ -141,7 +155,6 @@ export function ProjectCarousel() {
             y: -28,
             scale: 1.12,
             autoAlpha: 0,
-            pointerEvents: 'none',
             duration: 0.85,
             ease: EASE.inOut,
           },
@@ -153,7 +166,6 @@ export function ProjectCarousel() {
             y: 0,
             scale: 1,
             autoAlpha: 1,
-            pointerEvents: 'auto',
             duration: 0.85,
             ease: EASE.inOut,
           },

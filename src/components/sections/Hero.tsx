@@ -13,19 +13,25 @@ export function Hero() {
     const section = sectionRef.current;
     if (!section || !full || mobile) return;
 
-    // Saída em profundidade do conteúdo da Hero sincronizada com o movimento do Ato 1 -> Ato 2.
-    gsap.to('.hero-exit-target', {
-      y: -DISTANCE.lg,
-      scale: 0.94,
-      autoAlpha: 0,
-      ease: EASE.inOut,
-      scrollTrigger: {
-        trigger: section,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: SCROLL.scrub,
+    // fromTo explícito garante que ao voltar ao topo (scroll = 0) o texto sempre retorne a autoAlpha: 1.
+    gsap.fromTo(
+      '.hero-exit-target',
+      { y: 0, scale: 1, autoAlpha: 1 },
+      {
+        y: -DISTANCE.lg,
+        scale: 0.94,
+        autoAlpha: 0,
+        ease: EASE.inOut,
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: SCROLL.scrub,
+          invalidateOnRefresh: true,
+        },
       },
-    });
+    );
   });
 
   return (
