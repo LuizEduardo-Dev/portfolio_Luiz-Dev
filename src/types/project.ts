@@ -1,14 +1,25 @@
 export type Language = 'pt' | 'en';
 
+export interface LocalizedText {
+  pt: string;
+  en: string;
+}
+
+export type ProjectStatus = 'live' | 'development';
+
 export interface Project {
   id: number;
+  slug: string;
   title: string;
-  descPt: string;
-  descEn: string;
-  tech: string[];
-  image: string;
-  link?: string;
-  comingSoon?: boolean;
+  year: string;
+  status: ProjectStatus;
+  category: LocalizedText;
+  summary: LocalizedText;
+  tech: readonly string[];
+  coverImage?: string;
+  previewVideo?: string;
+  repoUrl?: string;
+  liveUrl?: string;
 }
 
 export interface ProjectCardProps {
