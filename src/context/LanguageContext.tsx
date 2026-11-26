@@ -24,10 +24,27 @@ export const translations = {
       cursorView: "Ver",
     },
 
+    // PROFILE REVEAL
+    profile: {
+      tag: "PERFIL // 00",
+      role: "ENGENHEIRO FULL STACK",
+      location: "BRASIL // REMOTO",
+    },
+
     // ABOUT SECTION
     aboutSubtitle: "ORIGEM_DO_SISTEMA",
     aboutTitle: "Arquitetura & Evolução",
     aboutBio: "Desenvolvedor Full Stack apaixonado por resolver problemas complexos com código limpo. Foco na criação de sistemas escaláveis e interfaces de alta performance que conectam criatividade com engenharia.",
+    aboutMetrics: [
+      { label: "SYSTEM_UPTIME", value: "4+ ANOS", detail: "Desde 2022 // EDSystems" },
+      { label: "CORE_BACKEND", value: "JAVA / SPRING", detail: "Multitenant & API REST" },
+      { label: "FRONTEND_WEB", value: "TS & REACT", detail: "Next.js 15 & Angular" },
+      { label: "DEGREE_STATUS", value: "B.S. COMP SCI", detail: "FACENS // 2026" },
+    ],
+    aboutLog: {
+      active: "ATIVO",
+      executed: "EXECUTADO",
+    },
     timeline: [
       { year: "2026", title: "Arquitetura & Projetos Complexos", desc: "Desenvolvimento de projetos robustos como o SaaS HelpDesk e arquiteturas modulares orientadas a servidor. Explorando mensageria com Kafka e conteinerização com Docker." },
       { year: "2025", title: "Imersão Full Stack", desc: "Atuando como PJ e aprofundando conhecimentos no ecossistema Java (Spring Boot, Hibernate) no back-end, aliado a frameworks modernos como React, Next.js e Angular no front-end." },
@@ -72,10 +89,27 @@ export const translations = {
       cursorView: "View",
     },
 
+    // PROFILE REVEAL
+    profile: {
+      tag: "PROFILE // 00",
+      role: "FULL STACK ENGINEER",
+      location: "BRAZIL // REMOTE",
+    },
+
     // ABOUT SECTION
     aboutSubtitle: "SYSTEM_ORIGIN",
     aboutTitle: "Architecture & Evolution",
     aboutBio: "Full Stack Developer passionate about solving complex problems with clean code. Focused on creating scalable systems and high-performance interfaces that bridge creativity and engineering.",
+    aboutMetrics: [
+      { label: "SYSTEM_UPTIME", value: "4+ YEARS", detail: "Since 2022 // EDSystems" },
+      { label: "CORE_BACKEND", value: "JAVA / SPRING", detail: "Multitenant & REST API" },
+      { label: "FRONTEND_WEB", value: "TS & REACT", detail: "Next.js 15 & Angular" },
+      { label: "DEGREE_STATUS", value: "B.S. COMP SCI", detail: "FACENS // 2026" },
+    ],
+    aboutLog: {
+      active: "ACTIVE",
+      executed: "EXECUTED",
+    },
     timeline: [
       { year: "2026", title: "Architecture & Complex Projects", desc: "Developing robust projects like a SaaS HelpDesk and server-driven modular architectures. Exploring message brokering with Kafka and containerization with Docker." },
       { year: "2025", title: "Full Stack Immersion", desc: "Working as a contractor (PJ) and deepening knowledge in the Java ecosystem (Spring Boot, Hibernate) on the backend, paired with modern frameworks like React, Next.js, and Angular on the frontend." },
