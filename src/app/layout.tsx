@@ -6,7 +6,6 @@ import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { Navbar } from "@/components/ui/Navbar";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { BackToTop } from "@/components/ui/BackToTop";
-import ParticleBackground from "@/components/animations/ParticleBackground";
 import { ScrollIndicator } from "@/components/animations/ScrollIndicator";
 
 const spaceGrotesk = Space_Grotesk({
@@ -37,7 +36,6 @@ export default function RootLayout({
         {/* <CustomCursor/> */}
         <LanguageProvider>
           <Navbar />
-          <ParticleBackground/>
           <SmoothScroll>
             <ScrollIndicator/>
             <BackToTop/>
