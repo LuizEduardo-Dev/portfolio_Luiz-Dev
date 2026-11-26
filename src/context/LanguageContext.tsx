@@ -13,6 +13,16 @@ export const translations = {
     heroCta: "Ver Arquiteturas",
     systemOnline: "Sistema Online // 2026",
     nav: { projects: "Projetos", about: "Sobre", contact: "Contato" },
+    navUi: {
+      menu: "MENU",
+      close: "FECHAR",
+      index: "NAVEGAÇÃO",
+      openAria: "Abrir menu de navegação",
+      closeAria: "Fechar menu de navegação",
+      langAria: "Alternar idioma para Inglês",
+      homeAria: "Voltar ao início",
+      cursorView: "Ver",
+    },
 
     // ABOUT SECTION
     aboutSubtitle: "ORIGEM_DO_SISTEMA",
@@ -51,6 +61,16 @@ export const translations = {
     heroCta: "View Architectures",
     systemOnline: "System Online // 2026",
     nav: { projects: "Projects", about: "About", contact: "Contact" },
+    navUi: {
+      menu: "MENU",
+      close: "CLOSE",
+      index: "NAVIGATION",
+      openAria: "Open navigation menu",
+      closeAria: "Close navigation menu",
+      langAria: "Switch language to Portuguese",
+      homeAria: "Back to top",
+      cursorView: "View",
+    },
 
     // ABOUT SECTION
     aboutSubtitle: "SYSTEM_ORIGIN",
