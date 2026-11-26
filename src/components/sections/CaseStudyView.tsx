@@ -90,7 +90,8 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
         <div className="cs-hero-item mb-10">
           <Magnetic strength={0.18}>
             <TransitionLink
-              href="/#projects"
+              href="/"
+              onClick={() => sessionStorage.setItem('scroll_target', 'projects')}
               className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-4 py-2 font-mono text-xs tracking-[0.16em] text-text-muted uppercase transition-colors hover:border-blue-500/50 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
             >
               <ArrowLeft aria-hidden="true" size={14} />

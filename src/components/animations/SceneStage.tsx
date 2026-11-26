@@ -72,27 +72,42 @@ export function SceneStage() {
   const reduced = useReducedMotion();
   const enabled = desktop && !reduced;
 
-  // 1. Inicialização lazy do Three.js somente no desktop sem reduced-motion.
+  // 1. Inicialização lazy e adiada (após o primeiro paint/idle) para não penalizar LCP/TBT.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!enabled || !canvas) return;
 
     let disposed = false;
     let handle: SceneStageHandle | null = null;
+    let idleId: number | null = null;
+    let rafId = 0;
 
-    import('@/lib/webgl/sceneStage').then(({ createSceneStage }) => {
+    const boot = () => {
       if (disposed) return;
-      handle = createSceneStage({
-        canvas,
-        getState: () => rigRef.current,
+      import('@/lib/webgl/sceneStage').then(({ createSceneStage }) => {
+        if (disposed) return;
+        handle = createSceneStage({
+          canvas,
+          getState: () => rigRef.current,
+        });
+        if (handle) {
+          gsap.to(canvas, { opacity: 1, duration: DURATION.slow, ease: EASE.out });
+        }
       });
-      if (handle) {
-        gsap.to(canvas, { opacity: 1, duration: DURATION.slow, ease: EASE.out });
-      }
-    });
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(boot, { timeout: 600 });
+    } else {
+      rafId = requestAnimationFrame(boot);
+    }
 
     return () => {
       disposed = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (rafId) cancelAnimationFrame(rafId);
       handle?.dispose();
       gsap.killTweensOf(canvas);
       gsap.set(canvas, { opacity: 0 });
@@ -356,48 +371,56 @@ export function SceneStage() {
         },
         'contact',
       );
-      // Se a Home foi aberta via âncora (ex.: voltando do Case Study para /#projects),
-      // reposiciona após os pin-spacers e o layout estabilizarem para cair exatamente no alvo.
-      const hash = window.location.hash;
-      if (hash && hash.length > 1) {
-        const targetId = hash.slice(1);
-        let raf2 = 0;
-        const raf1 = requestAnimationFrame(() => {
-          raf2 = requestAnimationFrame(() => {
-            ScrollTrigger.refresh();
-            const pinnedStart =
-              targetId === 'projects'
-                ? ScrollTrigger.getById('projects-pin')?.start
-                : undefined;
-
-            if (typeof pinnedStart === 'number') {
-              if (lenis) {
-                lenis.scrollTo(pinnedStart, { immediate: true, force: true });
-              } else {
-                window.scrollTo({ top: pinnedStart, behavior: 'auto' });
-              }
-              ScrollTrigger.update();
-              return;
-            }
-
-            const target = document.getElementById(targetId);
-            if (!target) return;
-            if (lenis) {
-              lenis.scrollTo(target, { immediate: true, force: true });
-            } else {
-              target.scrollIntoView({ behavior: 'auto' });
-            }
-            ScrollTrigger.update();
-          });
-        });
-        return () => {
-          cancelAnimationFrame(raf1);
-          if (raf2) cancelAnimationFrame(raf2);
-        };
-      }
+      // Retorno de rota interna tratado no useEffect abaixo (desktop, mobile e reduced-motion).
     },
-    [lang, lenis],
+    [lang],
   );
+
+  // Reposiciona exatamente na seção desejada ao voltar de /projects/[slug]
+  // (sem #hash na URL competindo com os pin-spacers do GSAP nem com o Lenis).
+  useEffect(() => {
+    const storedTarget = sessionStorage.getItem('scroll_target');
+    const hashTarget = window.location.hash.length > 1 ? window.location.hash.slice(1) : null;
+    const targetId = storedTarget ?? hashTarget;
+    if (!targetId) return;
+
+    if (storedTarget) sessionStorage.removeItem('scroll_target');
+
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        lenis?.resize();
+
+        const pinnedStart =
+          targetId === 'projects'
+            ? ScrollTrigger.getById('projects-pin')?.start
+            : undefined;
+
+        const targetEl = document.getElementById(targetId);
+        const destination =
+          typeof pinnedStart === 'number'
+            ? pinnedStart
+            : targetEl
+              ? targetEl.getBoundingClientRect().top + window.scrollY
+              : null;
+
+        if (destination === null) return;
+
+        if (lenis) {
+          lenis.scrollTo(destination, { immediate: true, force: true });
+        } else {
+          window.scrollTo({ top: destination, behavior: 'auto' });
+        }
+        ScrollTrigger.update();
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [lenis]);
 
   return (
     <div

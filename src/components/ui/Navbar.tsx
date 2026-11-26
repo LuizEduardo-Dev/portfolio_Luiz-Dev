@@ -236,8 +236,9 @@ export function Navbar() {
       pendingScrollRef.current = key;
       setIsOpen(false);
     } else {
+      sessionStorage.setItem('scroll_target', key);
       setIsOpen(false);
-      router.push(`/#${key}`);
+      router.push('/');
     }
   };
 
