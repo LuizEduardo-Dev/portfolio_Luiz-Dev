@@ -45,6 +45,19 @@ export const translations = {
       active: "ATIVO",
       executed: "EXECUTADO",
     },
+
+    // PROJECTS SECTION
+    projectsUi: {
+      live: "EM PRODUÇÃO",
+      dev: "EM DESENVOLVIMENTO",
+      devTitle: "Projeto em Desenvolvimento",
+      visitLive: "Acessar Site",
+      viewCode: "GitHub",
+      mockupHint: "MOCKUP // PREVIEW PENDENTE",
+      cursorView: "Explorar",
+      scrollHint: "ROLE PARA ORBITAR",
+      stackLabel: "STACK",
+    },
     timeline: [
       { year: "2026", title: "Arquitetura & Projetos Complexos", desc: "Desenvolvimento de projetos robustos como o SaaS HelpDesk e arquiteturas modulares orientadas a servidor. Explorando mensageria com Kafka e conteinerização com Docker." },
       { year: "2025", title: "Imersão Full Stack", desc: "Atuando como PJ e aprofundando conhecimentos no ecossistema Java (Spring Boot, Hibernate) no back-end, aliado a frameworks modernos como React, Next.js e Angular no front-end." },
@@ -109,6 +122,19 @@ export const translations = {
     aboutLog: {
       active: "ACTIVE",
       executed: "EXECUTED",
+    },
+
+    // PROJECTS SECTION
+    projectsUi: {
+      live: "LIVE",
+      dev: "IN DEVELOPMENT",
+      devTitle: "Project in Development",
+      visitLive: "Visit Site",
+      viewCode: "GitHub",
+      mockupHint: "MOCKUP // PREVIEW PENDING",
+      cursorView: "Explore",
+      scrollHint: "SCROLL TO ORBIT",
+      stackLabel: "STACK",
     },
     timeline: [
       { year: "2026", title: "Architecture & Complex Projects", desc: "Developing robust projects like a SaaS HelpDesk and server-driven modular architectures. Exploring message brokering with Kafka and containerization with Docker." },
