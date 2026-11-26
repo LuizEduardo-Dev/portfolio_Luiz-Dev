@@ -1,38 +1,39 @@
 'use client';
 
-import { ReactLenis, useLenis } from 'lenis/react';
+import { ReactLenis, useLenis, type LenisRef } from 'lenis/react';
 import { ReactNode, useEffect, useRef } from 'react';
-import { gsap } from '@/lib/gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger } from '@/lib/gsap';
+import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
 
 export const SmoothScroll = ({ children }: { children: ReactNode }) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const lenisRef = useRef<any>(null);
+  const lenisRef = useRef<LenisRef>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    // 1. Sincroniza o relógio interno do GSAP com o motor do Lenis
-    function update(time: number) {
+    // Lenis obedece ao relógio do GSAP (autoRaf desligado).
+    const update = (time: number) => {
       lenisRef.current?.lenis?.raf(time * 1000);
-    }
-
-    // Adiciona o Lenis no Game Loop do GSAP
+    };
     gsap.ticker.add(update);
-    gsap.ticker.lagSmoothing(0); // Impede pulos ao trocar de abas
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
       gsap.ticker.remove(update);
     };
   }, []);
 
-  // 2. Avisa o GSAP sempre que o usuário mover a rodinha do mouse
   useLenis(() => {
     ScrollTrigger.update();
   });
 
   return (
-    // autoRaf={false} é crucial aqui: dizemos ao Lenis para não usar o relógio do navegador, 
-    // mas sim obedecer estritamente o relógio do GSAP (que configuramos no useEffect acima).
-    <ReactLenis root options={{ lerp: 0.1, duration: 1.5, smoothWheel: true }} ref={lenisRef} autoRaf={false}>
+    <ReactLenis
+      root
+      ref={lenisRef}
+      autoRaf={false}
+      // reduced-motion: sem suavização de wheel; o scroll nativo assume.
+      options={{ lerp: 0.1, duration: 1.5, smoothWheel: !reduced }}
+    >
       {children}
     </ReactLenis>
   );
