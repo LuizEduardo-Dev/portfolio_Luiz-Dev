@@ -53,7 +53,7 @@ export const Contact = () => {
     <section 
       id="contact" 
       ref={containerRef} 
-      className="relative min-h-screen w-full bg-[#0f172a] py-32 px-6 md:px-20 flex flex-col justify-between overflow-hidden"
+      className="relative min-h-screen w-full bg-transparent py-32 px-6 md:px-20 flex flex-col justify-between overflow-hidden"
     >
       {/* Luz ambiental de fundo (Glow Azul/Laranja) */}
       <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none" />

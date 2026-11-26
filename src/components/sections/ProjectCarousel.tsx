@@ -210,7 +210,7 @@ export function ProjectCarousel() {
     <section
       id="projects"
       ref={sectionRef}
-      className={`relative w-full overflow-hidden bg-bg px-6 md:px-12 ${
+      className={`relative w-full overflow-hidden bg-transparent px-6 md:px-12 ${
         spatial ? 'flex h-screen flex-col justify-between py-20' : 'py-28'
       }`}
     >

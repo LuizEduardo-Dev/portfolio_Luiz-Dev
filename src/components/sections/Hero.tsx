@@ -1,33 +1,38 @@
-import type { ReactNode } from 'react';
-import { HeroAtmosphere } from '@/components/animations/HeroAtmosphere';
+'use client';
+
+import { useRef } from 'react';
+import { gsap } from '@/lib/gsap';
+import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
+import { DISTANCE, EASE, SCROLL } from '@/lib/motion/tokens';
 import { HeroContent } from './HeroContent';
 
-interface HeroProps {
-  /** Seções subsequentes que compartilham o mesmo palco da névoa fixa (ex.: ProfileReveal). */
-  children?: ReactNode;
-}
+export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
 
-export function Hero({ children }: HeroProps) {
+  useMotionContext(sectionRef, ({ full, mobile }) => {
+    const section = sectionRef.current;
+    if (!section || !full || mobile) return;
+
+    // Saída em profundidade do conteúdo da Hero sincronizada com o movimento do Ato 1 -> Ato 2.
+    gsap.to('.hero-exit-target', {
+      y: -DISTANCE.lg,
+      scale: 0.94,
+      autoAlpha: 0,
+      ease: EASE.inOut,
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: SCROLL.scrub,
+      },
+    });
+  });
+
   return (
-    <div className="relative w-full bg-bg">
-      {/* Palco sticky: mantém a névoa fluida fixa durante a Hero e os filhos (ProfileReveal). */}
-      <div className="pointer-events-none sticky top-0 z-0 h-screen w-full overflow-hidden">
-        <HeroAtmosphere />
+    <section id="hero" ref={sectionRef} className="relative h-screen w-full overflow-hidden">
+      <div className="hero-exit-target h-full w-full will-change-transform">
+        <HeroContent />
       </div>
-
-      {/* Conteúdo sobreposto à névoa fixa */}
-      <div className="relative z-10 -mt-[100vh]">
-        <section className="relative h-screen w-full">
-          <HeroContent />
-        </section>
-        {children}
-      </div>
-
-      {/* Fusão suave na base do palco para eliminar corte seco ao entrar em Projects */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-44 bg-linear-to-t from-bg via-bg/75 to-transparent"
-      />
-    </div>
+    </section>
   );
 }

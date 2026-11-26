@@ -95,7 +95,7 @@ export function About() {
     <section
       id="about"
       ref={containerRef}
-      className="relative w-full overflow-hidden bg-bg px-6 py-28 md:px-12 lg:py-36"
+      className="relative w-full overflow-hidden bg-transparent px-6 py-28 md:px-12 lg:py-36"
     >
       {/* Brilho atmosférico sutil no topo para dar continuidade saindo de Projects */}
       <div

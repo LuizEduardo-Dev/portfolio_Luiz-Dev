@@ -124,6 +124,7 @@ export function ProfileReveal() {
 
   return (
     <section
+      id="profile"
       ref={sectionRef}
       aria-label="Luiz Eduardo"
       className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-transparent px-6 py-24"
