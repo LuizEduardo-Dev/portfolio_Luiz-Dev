@@ -1,55 +1,78 @@
 'use client';
 
 import { useRef } from 'react';
-import { gsap } from '@/lib/gsap';
-import { useGSAP } from '@gsap/react';
 import { ArrowUp } from 'lucide-react';
 import { useLenis } from 'lenis/react';
+import { gsap } from '@/lib/gsap';
+import { Magnetic } from '@/components/animations/Magnetic';
+import { useLanguage } from '@/context/LanguageContext';
+import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
+import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
+import { DISTANCE, DURATION, EASE } from '@/lib/motion/tokens';
 
-export const BackToTop = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+export function BackToTop() {
+  const { t } = useLanguage();
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
+  const reduced = useReducedMotion();
 
-  useGSAP(() => {
-    // O botão começa invisível e menor
-    gsap.fromTo(buttonRef.current, 
-      { autoAlpha: 0, scale: 0.5, y: 20 },
+  useMotionContext(wrapperRef, ({ full }) => {
+    const el = wrapperRef.current;
+    if (!el) return;
+
+    if (!full) {
+      gsap.set(el, { autoAlpha: 1, y: 0, scale: 1 });
+      return;
+    }
+
+    gsap.fromTo(
+      el,
+      { autoAlpha: 0, scale: 0.85, y: DISTANCE.sm },
       {
-        autoAlpha: 1, // Torna visível e clicável
+        autoAlpha: 1,
         scale: 1,
         y: 0,
-        duration: 0.5,
-        ease: 'back.out(1.7)',
+        duration: DURATION.base,
+        ease: EASE.out,
         scrollTrigger: {
           trigger: document.body,
-          start: "100vh top", // Dispara quando o topo da página sobe 100vh (1 tela)
-          toggleActions: "play none none reverse", // Mostra ao descer, esconde ao voltar pro topo
-        }
-      }
+          start: '100vh top',
+          toggleActions: 'play none none reverse',
+        },
+      },
     );
   });
 
   const handleScrollToTop = () => {
-    if (lenis) {
-      // O Lenis assume o controle e faz uma subida suave de 1.5 segundos
-      lenis.scrollTo(0, { 
-        duration: 1.5, 
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) // Easing tech/exponencial
+    if (lenis && !reduced) {
+      lenis.scrollTo(0, {
+        duration: DURATION.hero,
+        easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
       });
     } else {
-      // Fallback de segurança caso o Lenis falhe
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     }
   };
 
   return (
-    <button
-      ref={buttonRef}
-      onClick={handleScrollToTop}
-      className="fixed bottom-10 right-10 z-[200] p-4 bg-orange-500/10 border border-orange-500/30 text-orange-500 rounded-full backdrop-blur-md hover:bg-orange-500 hover:text-black transition-all duration-300 group shadow-[0_0_15px_rgba(249,115,22,0.1)] hover:shadow-[0_0_25px_rgba(249,115,22,0.5)] invisible"
-      aria-label="Voltar ao topo"
+    <div
+      ref={wrapperRef}
+      className="fixed bottom-8 right-6 z-40 invisible md:bottom-10 md:right-10"
     >
-      <ArrowUp size={24} className="group-hover:-translate-y-1 transition-transform duration-300" />
-    </button>
+      <Magnetic strength={0.22}>
+        <button
+          type="button"
+          onClick={handleScrollToTop}
+          aria-label={t.contactUi.backToTopAria}
+          className="group flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface/85 text-blue-300 backdrop-blur-xl transition-colors hover:border-blue-500/70 hover:bg-blue-500 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 cursor-pointer"
+        >
+          <ArrowUp
+            aria-hidden="true"
+            size={20}
+            className="transition-transform duration-300 group-hover:-translate-y-0.5"
+          />
+        </button>
+      </Magnetic>
+    </div>
   );
-};
+}
