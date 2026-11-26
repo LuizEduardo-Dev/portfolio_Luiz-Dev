@@ -45,3 +45,10 @@ export const INTERACTION = {
   magneticStrength: 0.3,
   parallaxSpeed: 12,
 } as const;
+
+/** Distâncias de scroll das seções com pin. */
+export const SCROLL = {
+  heroDesktop: '+=200%',
+  heroMobile: '+=140%',
+  scrub: 0.5,
+} as const;

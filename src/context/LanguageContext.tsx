@@ -7,6 +7,10 @@ export const translations = {
     systemStatus: "Status: Conectado / Porta: 3000",
     loading: "Carregando Ativos...",
     heroSubtitle: "Arquitetando Soluções Digitais",
+    heroTitle: "Engenharia de Software",
+    heroTitleAccent: "Multitenant",
+    heroDesc: "Sistemas escaláveis e interfaces de alta performance.",
+    heroCta: "Ver Arquiteturas",
     systemOnline: "Sistema Online // 2026",
     nav: { projects: "Projetos", about: "Sobre", contact: "Contato" },
 
@@ -41,6 +45,10 @@ export const translations = {
     systemStatus: "Status: Connected / Port: 3000",
     loading: "Loading Assets...",
     heroSubtitle: "Architecting Digital Solutions",
+    heroTitle: "Software Engineering",
+    heroTitleAccent: "Multitenant",
+    heroDesc: "Scalable systems and high-performance interfaces.",
+    heroCta: "View Architectures",
     systemOnline: "System Online // 2026",
     nav: { projects: "Projects", about: "About", contact: "Contact" },
 
