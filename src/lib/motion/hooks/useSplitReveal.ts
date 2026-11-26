@@ -18,8 +18,8 @@ export interface SplitRevealOptions {
  * `document.fonts.ready` e refaz no resize. `aria: 'auto'` mantém o
  * aria-label no pai e aria-hidden nos spans gerados.
  *
- * Usa `fromTo` explícito para garantir que o estado final (`yPercent: 0, autoAlpha: 1`)
- * seja sempre atingido mesmo se `autoSplit` disparar após navegação de rota.
+ * Para elementos above-the-fold (`onScroll: false`, como o `<h1>` da Hero),
+ * evita esconder 100% fora do clip/opacity 0 para não atrasar o LCP.
  */
 export function useSplitReveal<T extends HTMLElement>(
   ref: RefObject<T | null>,
@@ -31,27 +31,32 @@ export function useSplitReveal<T extends HTMLElement>(
       const el = ref.current;
       if (!el || !full) return; // reduced-motion: estado final estático
 
+      const aboveFold = !onScroll;
+
       const split = SplitText.create(el, {
         type,
         autoSplit: true,
         aria: 'auto',
-        mask: type === 'lines' ? 'lines' : undefined,
+        mask: type === 'lines' && !aboveFold ? 'lines' : undefined,
         onSplit(self) {
           const targets = type === 'lines' ? self.lines : self.words;
           return gsap.fromTo(
             targets,
-            {
-              yPercent: type === 'lines' ? 100 : 0,
-              y: type === 'lines' ? 0 : DISTANCE.sm,
-              autoAlpha: type === 'lines' ? 1 : 0,
-            },
+            aboveFold
+              ? { y: DISTANCE.sm, opacity: 0.05 }
+              : {
+                  yPercent: type === 'lines' ? 100 : 0,
+                  y: type === 'lines' ? 0 : DISTANCE.sm,
+                  autoAlpha: type === 'lines' ? 1 : 0,
+                },
             {
               yPercent: 0,
               y: 0,
+              opacity: 1,
               autoAlpha: 1,
-              duration: DURATION.slow,
+              duration: aboveFold ? DURATION.base : DURATION.slow,
               ease: EASE.out,
-              stagger: STAGGER.base,
+              stagger: aboveFold ? STAGGER.tight : STAGGER.base,
               scrollTrigger: onScroll
                 ? { trigger: el, start: 'top 85%', once: true }
                 : undefined,
