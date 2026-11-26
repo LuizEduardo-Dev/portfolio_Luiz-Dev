@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
-//import { CustomCursor } from "@/components/ui/customCursor";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 import { Navbar } from "@/components/ui/Navbar";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { BackToTop } from "@/components/ui/BackToTop";
@@ -33,10 +33,10 @@ export default function RootLayout({
       <body
         className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased`}
       >
-        {/* <CustomCursor/> */}
         <LanguageProvider>
-          <Navbar />
+          <CustomCursor />
           <SmoothScroll>
+            <Navbar />
             <ScrollIndicator/>
             <BackToTop/>
             <main>
