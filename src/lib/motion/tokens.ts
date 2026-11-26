@@ -47,3 +47,9 @@ export const INTERACTION = {
   magneticInnerRatio: 0.45,
   parallaxSpeed: 12,
 } as const;
+
+/** Parâmetros de ScrollTrigger compartilhados. */
+export const SCROLL = {
+  profilePin: '+=110%',
+  scrub: 0.6,
+} as const;

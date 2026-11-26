@@ -147,8 +147,7 @@ Construído **antes** de qualquer seção:
 
 ## 13. Pontos em aberto
 
-- Valores exatos da paleta azul/preto (proposta no plano da Fase 1, pendente de aprovação).
-- **Reveal da foto de perfil (Fase 4):** com as blades descartadas, definir método (emergir da névoa por máscara/displacement, revelar pelo cursor, ou clip-path orgânico).
+- Valores exatos da paleta azul/preto (aprovados na Fase 1).
 - Lista dos novos projetos, textos dos case studies e assets (imagens, mockups, vídeos).
 - Referências visuais específicas (frames/prints) dos sites do Lando Norris e Aether 1 para guiar a coreografia.
 - **SplitText:** decidido usar o `SplitText` nativo do GSAP 3.14 (`gsap/SplitText`). Validar na Fase 1 que o import funciona após `npm install`.
