@@ -7,6 +7,7 @@ import { Navbar } from "@/components/ui/Navbar";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { ScrollIndicator } from "@/components/animations/ScrollIndicator";
+import { SITE_META, SITE_URL } from "@/lib/site";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -19,8 +20,26 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio Luiz Eduardo",
-  description: "Desenvolvedor Full Stack",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_META.title,
+    template: `%s | ${SITE_META.name}`,
+  },
+  description: SITE_META.description,
+  alternates: { canonical: SITE_URL },
+  openGraph: {
+    type: "website",
+    locale: SITE_META.locale,
+    url: SITE_URL,
+    title: SITE_META.title,
+    description: SITE_META.description,
+    siteName: SITE_META.name,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_META.title,
+    description: SITE_META.description,
+  },
 };
 
 export default function RootLayout({
