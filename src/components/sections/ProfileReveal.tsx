@@ -100,7 +100,7 @@ export function ProfileReveal() {
     <section
       ref={sectionRef}
       aria-label="Luiz Eduardo"
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-bg px-6 py-24"
+      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-transparent px-6 py-24"
     >
       {/* Halo radial e anéis concêntricos de ressonância */}
       <div
