@@ -94,6 +94,32 @@ export function ProfileReveal() {
         },
         0.58,
       );
+
+    // 4. Desktop: breve respiro de leitura e saída suave em profundidade para entregar a Projects.
+    if (!mobile) {
+      tl.to({}, { duration: 0.22 })
+        .to(
+          ['.profile-frame', '.profile-copy', '.profile-meta'],
+          {
+            y: -DISTANCE.md,
+            scale: 0.92,
+            autoAlpha: 0,
+            ease: EASE.inOut,
+            duration: 0.35,
+          },
+          'exit',
+        )
+        .to(
+          ['.profile-ring', '.profile-halo'],
+          {
+            scale: 1.18,
+            autoAlpha: 0,
+            ease: EASE.inOut,
+            duration: 0.35,
+          },
+          'exit',
+        );
+    }
   });
 
   return (

@@ -16,9 +16,29 @@ export function About() {
   const containerRef = useRef<HTMLElement>(null);
   const { t } = useLanguage();
 
-  useMotionContext(containerRef, ({ full }) => {
+  useMotionContext(containerRef, ({ full, mobile }) => {
     const container = containerRef.current;
     if (!container || !full) return; // reduced-motion: estado final estático
+
+    // Transição contínua de entrada (Projects -> About) sem fundo fixo.
+    if (!mobile) {
+      gsap.fromTo(
+        '.about-stage',
+        { y: DISTANCE.lg, scale: 0.97, autoAlpha: 0.25 },
+        {
+          y: 0,
+          scale: 1,
+          autoAlpha: 1,
+          ease: EASE.out,
+          scrollTrigger: {
+            trigger: container,
+            start: 'top bottom',
+            end: 'top 45%',
+            scrub: SCROLL.scrub,
+          },
+        },
+      );
+    }
 
     gsap.from('.telemetry-panel', {
       autoAlpha: 0,
@@ -65,9 +85,15 @@ export function About() {
     <section
       id="about"
       ref={containerRef}
-      className="relative w-full overflow-hidden border-t border-line/60 bg-bg px-6 py-28 md:px-12 lg:py-36"
+      className="relative w-full overflow-hidden bg-bg px-6 py-28 md:px-12 lg:py-36"
     >
-      <div className="mx-auto max-w-6xl">
+      {/* Brilho atmosférico sutil no topo para dar continuidade saindo de Projects */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-linear-to-b from-blue-900/20 via-transparent to-transparent"
+      />
+
+      <div className="about-stage relative z-10 mx-auto max-w-6xl will-change-transform">
         <SectionHeader
           step={t.headers.about.step}
           subtitle={t.headers.about.subtitle}

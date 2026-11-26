@@ -62,7 +62,7 @@ Estrutura: `src/components/{animations,sections,ui}`, `src/context`, `src/lib`, 
 ### Técnicas aprovadas
 1. **Shaders GLSL (Three.js)** para a atmosfera da Hero; opcionalmente efeito sutil nas imagens dos projetos.
 2. **Split text** por linha/palavra para títulos e textos-chave.
-3. **Parallax suave** no scroll entre seções.
+3. **Parallax suave e transições contínuas entre seções** no scroll (saída em profundidade + entrada orgânica sem cortes secos nem fundo fixo único).
 4. **Magnetic buttons** + **cards com spotlight border** e micro-tilt (**máx. 2°–4°**).
 5. **View Transitions / transição fluida de rota** entre Home e `/projects/[slug]`.
 

@@ -22,6 +22,12 @@ export function Hero({ children }: HeroProps) {
         </section>
         {children}
       </div>
+
+      {/* Fusão suave na base do palco para eliminar corte seco ao entrar em Projects */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-44 bg-linear-to-t from-bg via-bg/75 to-transparent"
+      />
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useIsDesktop } from '@/lib/motion/hooks/useMediaQuery';
 import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
 import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
-import { EASE, SCROLL } from '@/lib/motion/tokens';
+import { DISTANCE, EASE, SCROLL } from '@/lib/motion/tokens';
 import { ProjectCard } from './ProjectCard';
 
 const ORBITAL_HALO =
@@ -33,6 +33,40 @@ export function ProjectCarousel() {
       const cards = gsap.utils.toArray<HTMLElement>('.spatial-card', section);
       const total = cards.length;
       if (total === 0) return;
+
+      // Transição de entrada (ProfileReveal -> Projects) antes de o pin travar no topo.
+      gsap.fromTo(
+        '.projects-stage-shell',
+        { y: DISTANCE.lg, scale: 0.94, autoAlpha: 0.2 },
+        {
+          y: 0,
+          scale: 1,
+          autoAlpha: 1,
+          ease: EASE.out,
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: SCROLL.scrub,
+          },
+        },
+      );
+
+      gsap.fromTo(
+        '.orbital-backdrop',
+        { scale: 0.85, autoAlpha: 0 },
+        {
+          scale: 1,
+          autoAlpha: 1,
+          ease: EASE.out,
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'top 15%',
+            scrub: SCROLL.scrub,
+          },
+        },
+      );
 
       // Posição inicial no eixo Z: card 0 no foco, demais aguardando ao fundo.
       cards.forEach((card, i) => {
@@ -110,6 +144,18 @@ export function ProjectCarousel() {
           i + 0.12,
         );
       }
+
+      // Breve respiro no último card e saída suave para entregar a About.
+      tl.to({}, { duration: 0.25 }).to(
+        ['.projects-stage-shell', '.orbital-backdrop'],
+        {
+          y: -DISTANCE.md,
+          scale: 0.95,
+          autoAlpha: 0.15,
+          ease: EASE.inOut,
+          duration: 0.35,
+        },
+      );
     },
     [spatial],
   );
@@ -120,14 +166,14 @@ export function ProjectCarousel() {
     <section
       id="projects"
       ref={sectionRef}
-      className={`relative w-full overflow-hidden border-t border-line/60 bg-bg px-6 md:px-12 ${
+      className={`relative w-full overflow-hidden bg-bg px-6 md:px-12 ${
         spatial ? 'flex h-screen flex-col justify-between py-20' : 'py-28'
       }`}
     >
       {/* Fundo orbital giratório (referência Aether 1) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        className="orbital-backdrop pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden will-change-transform"
       >
         <div
           className="h-[36rem] w-[36rem] rounded-full md:h-[54rem] md:w-[54rem]"
@@ -189,7 +235,7 @@ export function ProjectCarousel() {
 
       {/* 2. Palco espacial (desktop) ou lista vertical limpa (mobile / reduced-motion) */}
       {spatial ? (
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center justify-center [perspective:1800px] [transform-style:preserve-3d]">
+        <div className="projects-stage-shell relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center justify-center [perspective:1800px] [transform-style:preserve-3d] will-change-transform">
           {PROJECTS.map((project, i) => (
             <div
               key={project.id}
