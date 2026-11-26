@@ -51,5 +51,7 @@ export const INTERACTION = {
 /** Parâmetros de ScrollTrigger compartilhados. */
 export const SCROLL = {
   profilePin: '+=110%',
+  projectsPerAct: 115,
   scrub: 0.6,
+  projectsScrub: 0.85,
 } as const;
