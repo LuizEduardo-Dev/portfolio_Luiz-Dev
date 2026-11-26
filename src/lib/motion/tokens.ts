@@ -54,6 +54,7 @@ export const SCROLL = {
   projectsPerAct: 115,
   scrub: 0.6,
   projectsScrub: 0.85,
+  masterScrub: 1,
 } as const;
 
 /** Parâmetros da transição 3D "Camera Pitch" (eixo X + Z) entre seções no desktop. */
