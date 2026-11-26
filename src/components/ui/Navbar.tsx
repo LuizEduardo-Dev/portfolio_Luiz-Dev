@@ -238,7 +238,7 @@ export function Navbar() {
     } else {
       sessionStorage.setItem('scroll_target', key);
       setIsOpen(false);
-      router.push('/');
+      router.push('/', { scroll: false });
     }
   };
 

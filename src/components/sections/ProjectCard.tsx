@@ -236,6 +236,7 @@ export function ProjectCard({ project, index, lang }: ProjectCardProps) {
               <Magnetic strength={0.2}>
                 <TransitionLink
                   href={`/projects/${project.slug}`}
+                  onClick={() => sessionStorage.setItem('scroll_project_index', String(index))}
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-blue-500 px-5 text-sm font-medium text-text transition-colors hover:bg-blue-300 hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
                 >
                   <FileText aria-hidden="true" size={15} />

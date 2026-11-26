@@ -97,7 +97,7 @@ export function SceneStage() {
     };
 
     if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(boot, { timeout: 600 });
+      idleId = window.requestIdleCallback(boot, { timeout: 1500 });
     } else {
       rafId = requestAnimationFrame(boot);
     }
@@ -376,51 +376,75 @@ export function SceneStage() {
     [lang],
   );
 
-  // Reposiciona exatamente na seção desejada ao voltar de /projects/[slug]
-  // (sem #hash na URL competindo com os pin-spacers do GSAP nem com o Lenis).
+  // Reposiciona exatamente na seção/card desejado ao voltar de /projects/[slug].
+  // Importante: só limpa o sessionStorage quando o scroll realmente executa (compatível
+  // com React Strict Mode e dynamic imports das seções abaixo da dobra).
   useEffect(() => {
-    const storedTarget = sessionStorage.getItem('scroll_target');
-    const hashTarget = window.location.hash.length > 1 ? window.location.hash.slice(1) : null;
-    const targetId = storedTarget ?? hashTarget;
+    const targetId =
+      sessionStorage.getItem('scroll_target') ??
+      (window.location.hash.length > 1 ? window.location.hash.slice(1) : null);
     if (!targetId) return;
 
-    if (storedTarget) sessionStorage.removeItem('scroll_target');
+    let cancelled = false;
+    let attempts = 0;
+    let rafId = 0;
 
-    let raf2 = 0;
-    const raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        ScrollTrigger.refresh();
-        lenis?.resize();
+    const tryScroll = () => {
+      if (cancelled) return;
+      attempts += 1;
 
-        const pinnedStart =
-          targetId === 'projects'
-            ? ScrollTrigger.getById('projects-pin')?.start
-            : undefined;
+      ScrollTrigger.refresh();
+      lenis?.resize();
 
-        const targetEl = document.getElementById(targetId);
-        const destination =
-          typeof pinnedStart === 'number'
-            ? pinnedStart
-            : targetEl
-              ? targetEl.getBoundingClientRect().top + window.scrollY
-              : null;
+      const projectsTrigger =
+        targetId === 'projects' ? ScrollTrigger.getById('projects-pin') : undefined;
+      const targetEl = document.getElementById(targetId);
 
-        if (destination === null) return;
+      // Aguarda a seção (e o pin de projetos no desktop) montar antes de rolar.
+      const needsPin = targetId === 'projects' && desktop && !reduced;
+      if ((!targetEl || (needsPin && !projectsTrigger)) && attempts < 30) {
+        rafId = requestAnimationFrame(tryScroll);
+        return;
+      }
 
-        if (lenis) {
-          lenis.scrollTo(destination, { immediate: true, force: true });
-        } else {
-          window.scrollTo({ top: destination, behavior: 'auto' });
-        }
-        ScrollTrigger.update();
-      });
+      let destination: number | null = null;
+
+      if (projectsTrigger) {
+        const savedIdx = Number(sessionStorage.getItem('scroll_project_index') ?? '0');
+        const total = Math.max(1, targetEl?.querySelectorAll('.spatial-card').length ?? 1);
+        const clampedIdx = Number.isFinite(savedIdx)
+          ? Math.min(total - 1, Math.max(0, savedIdx))
+          : 0;
+        const span = projectsTrigger.end - projectsTrigger.start;
+        // Posiciona no ponto exato do card selecionado dentro do pin.
+        const progress = total > 1 ? (clampedIdx / (total - 1)) * 0.72 : 0;
+        destination = projectsTrigger.start + span * progress;
+      } else if (targetEl) {
+        destination = targetEl.getBoundingClientRect().top + window.scrollY;
+      }
+
+      if (destination === null) return;
+
+      sessionStorage.removeItem('scroll_target');
+      sessionStorage.removeItem('scroll_project_index');
+
+      if (lenis) {
+        lenis.scrollTo(destination, { immediate: true, force: true });
+      } else {
+        window.scrollTo({ top: destination, behavior: 'auto' });
+      }
+      ScrollTrigger.update();
+    };
+
+    rafId = requestAnimationFrame(() => {
+      rafId = requestAnimationFrame(tryScroll);
     });
 
     return () => {
-      cancelAnimationFrame(raf1);
-      if (raf2) cancelAnimationFrame(raf2);
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [lenis]);
+  }, [lenis, desktop, reduced]);
 
   return (
     <div

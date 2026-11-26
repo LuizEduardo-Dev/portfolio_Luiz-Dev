@@ -13,7 +13,13 @@ type TransitionLinkProps = Omit<ComponentProps<typeof Link>, 'href'> & {
  * Link de navegação entre rotas que aciona a View Transitions API nativa
  * quando disponível e `prefers-reduced-motion` não está ativo.
  */
-export function TransitionLink({ href, onClick, children, ...rest }: TransitionLinkProps) {
+export function TransitionLink({
+  href,
+  scroll = true,
+  onClick,
+  children,
+  ...rest
+}: TransitionLinkProps) {
   const router = useRouter();
   const reduced = useReducedMotion();
 
@@ -34,12 +40,12 @@ export function TransitionLink({ href, onClick, children, ...rest }: TransitionL
 
     e.preventDefault();
     document.startViewTransition(() => {
-      router.push(href);
+      router.push(href, { scroll });
     });
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...rest}>
+    <Link href={href} scroll={scroll} onClick={handleClick} {...rest}>
       {children}
     </Link>
   );
