@@ -7,13 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useMagnetic } from '@/lib/motion/hooks/useMagnetic';
 import { DURATION } from '@/lib/motion/tokens';
 
-interface HeroContentProps {
-  forwardRef: React.Ref<HTMLDivElement>;
-  /** Reduced-motion: layout normal em fluxo, sem sobreposição de camadas. */
-  staticLayout?: boolean;
-}
-
-export const HeroContent: React.FC<HeroContentProps> = ({ forwardRef, staticLayout = false }) => {
+export const HeroContent: React.FC = () => {
   const { t } = useLanguage();
   const lenis = useLenis();
   const ctaRef = useRef<HTMLButtonElement>(null);
@@ -21,7 +15,6 @@ export const HeroContent: React.FC<HeroContentProps> = ({ forwardRef, staticLayo
 
   const handleScrollToProjects = (e: React.MouseEvent) => {
     e.preventDefault();
-    // O Lenis navega suavemente até a seção, respeitando os pinos do GSAP.
     lenis?.scrollTo('#projects', {
       offset: 0,
       duration: DURATION.hero,
@@ -29,13 +22,9 @@ export const HeroContent: React.FC<HeroContentProps> = ({ forwardRef, staticLayo
     });
   };
 
-  const layout = staticLayout
-    ? 'relative min-h-screen'
-    : 'absolute inset-0 will-change-transform';
-
   return (
-    <div ref={forwardRef} className={`hero-layer ${layout} flex flex-col justify-between pt-20 pb-12`}>
-      <div className="relative z-10 mx-auto flex max-w-7xl flex-col px-6 lg:block lg:px-12 w-full mt-10 md:mt-24">
+    <div className="relative z-10 flex h-full flex-col justify-between pt-20 pb-12">
+      <div className="mx-auto flex w-full max-w-7xl flex-col px-6 lg:block lg:px-12 mt-10 md:mt-24">
         <h1 className="text-4xl md:text-7xl font-medium tracking-tight text-text">
           <SplitReveal as="span" text={t.heroTitle} onScroll={false} className="block" />
           <SplitReveal

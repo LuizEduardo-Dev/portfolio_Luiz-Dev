@@ -43,14 +43,14 @@ Estrutura: `src/components/{animations,sections,ui}`, `src/context`, `src/lib`, 
 
 - **Paleta:** preto + azul escuro (industrial/tech). Definir tokens como CSS variables em `globals.css` (ex.: `--bg`, `--surface`, `--blue-*`, `--text`, `--muted`). A cor de acento deve ser contida, sem neon.
 - **Tipografia (decidido):** **Space Grotesk** para títulos/UI + **JetBrains Mono** para dados/telemetria. A **Anton itálica da V2 é aposentada**. Carregar via `next/font`.
-- Hero: **manter a mecânica das blades** (pin + scrub) e **adaptar as cores** à nova paleta.
+- Hero: **sem blades** (descartadas na Fase 2). Atmosfera em shader com **névoa azul que reage ao mouse como um fluido** (simulação de fluido em resolução reduzida, referência Aether 1).
 
 ## 6. Escopo de animações
 
 ### Manter / refazer / descartar
 | Item | Ação |
 |---|---|
-| Hero com blades | **Manter** mecânica, recolorir |
+| Hero com blades | **Descartar** blades/pin → hero estático com shader de fluido interativo |
 | ProfileReveal | Refazer |
 | Partículas de fundo | **Descartar** → substituir por shader |
 | Cursor customizado | Refazer (somente desktop) |
@@ -128,7 +128,7 @@ Construído **antes** de qualquer seção:
 ## 11. Fases
 
 1. **Fundação:** branch `v3`, tokens de design (cores/fontes), tokens de motion, setup GSAP + Lenis, hooks base, utilitário de split text com i18n. *(aprovação)*
-2. **Hero:** blades recoloridas + shader de atmosfera (lazy), fallback mobile e reduced-motion. *(aprovação)*
+2. **Hero:** shader de atmosfera + simulação de fluido interativa no mouse (lazy), sem blades; fallback CSS (mobile/reduced-motion). Perfil provisório como seção estática. *(aprovação)*
 3. **Navbar + cursor + magnetic.** *(aprovação)*
 4. **ProfileReveal + About.** *(aprovação)*
 5. **Projetos:** novo carrossel/lista, cards (spotlight, tilt, vídeo no hover). *(aprovação)*
@@ -148,6 +148,7 @@ Construído **antes** de qualquer seção:
 ## 13. Pontos em aberto
 
 - Valores exatos da paleta azul/preto (proposta no plano da Fase 1, pendente de aprovação).
+- **Reveal da foto de perfil (Fase 4):** com as blades descartadas, definir método (emergir da névoa por máscara/displacement, revelar pelo cursor, ou clip-path orgânico).
 - Lista dos novos projetos, textos dos case studies e assets (imagens, mockups, vídeos).
 - Referências visuais específicas (frames/prints) dos sites do Lando Norris e Aether 1 para guiar a coreografia.
 - **SplitText:** decidido usar o `SplitText` nativo do GSAP 3.14 (`gsap/SplitText`). Validar na Fase 1 que o import funciona após `npm install`.
