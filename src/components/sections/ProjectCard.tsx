@@ -2,8 +2,9 @@
 
 import { useRef } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight, Github, Lock } from 'lucide-react';
+import { ArrowUpRight, FileText, Github, Lock } from 'lucide-react';
 import { Magnetic } from '@/components/animations/Magnetic';
+import { TransitionLink } from '@/components/animations/TransitionLink';
 import { useLanguage } from '@/context/LanguageContext';
 import { useIsDesktop } from '@/lib/motion/hooks/useMediaQuery';
 import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
@@ -231,13 +232,25 @@ export function ProjectCard({ project, index, lang }: ProjectCardProps) {
 
           {/* Ações */}
           <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line/70 pt-6">
+            {project.caseStudy && (
+              <Magnetic strength={0.2}>
+                <TransitionLink
+                  href={`/projects/${project.slug}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-blue-500 px-5 text-sm font-medium text-text transition-colors hover:bg-blue-300 hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+                >
+                  <FileText aria-hidden="true" size={15} />
+                  <span>{t.projectsUi.caseStudy}</span>
+                </TransitionLink>
+              </Magnetic>
+            )}
+
             {project.liveUrl && (
               <Magnetic strength={0.2}>
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-blue-500 px-5 text-sm font-medium text-text transition-colors hover:bg-blue-300 hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-blue-500/40 bg-blue-900/40 px-5 text-sm font-medium text-text transition-colors hover:border-blue-300 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
                 >
                   <span>{t.projectsUi.visitLive}</span>
                   <ArrowUpRight aria-hidden="true" size={16} />
