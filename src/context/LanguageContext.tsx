@@ -237,29 +237,20 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
   const [lang, setLang] = useState<Language>('pt');
 
-  const [isMounted, setIsMounted] = useState(false);
-
   useEffect(() => {
-    // 1. O site carregou. Vamos olhar o Local Storage primeiro.
-    const storedLang = localStorage.getItem('portfolio_lang') as Language;
+    const storedLang = localStorage.getItem('portfolio_lang') as Language | null;
 
-    if (storedLang && (storedLang === 'pt' || storedLang === 'en')) {
-      // Se o usuário já escolheu antes, respeitamos a escolha dele
+    if (storedLang === 'pt' || storedLang === 'en') {
       setLang(storedLang);
     } else {
-      // 2. Se é a primeira vez, olhamos o idioma do navegador
       const browserLang = navigator.language.toLowerCase();
-      // Se o navegador estiver em inglês (en-US, en-GB, etc), mudamos para 'en'
       if (browserLang.startsWith('en')) {
         setLang('en');
-        localStorage.setItem('portfolio_lang', 'en'); // Já salva a decisão
+        localStorage.setItem('portfolio_lang', 'en');
       } else {
-        localStorage.setItem('portfolio_lang', 'pt'); // Salva PT como default
+        localStorage.setItem('portfolio_lang', 'pt');
       }
     }
-
-    // Libera a renderização do site agora que sabemos a língua certa
-    setIsMounted(true);
   }, []);
 
   const toggleLang = () => {
@@ -271,12 +262,6 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   };
 
   const t = translations[lang];
-
-  // Enquanto não descobre a língua (fração de segundo), mostra uma tela preta 
-  // que se mistura perfeitamente com o começo do seu Boot System.
-  if (!isMounted) {
-    return <div className="min-h-screen w-full bg-black" />;
-  }
 
   return (
     <LanguageContext.Provider value={{ lang, t, toggleLang }}>

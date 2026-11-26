@@ -89,8 +89,8 @@ export const coreVertex = /* glsl */ `
   float evaluateDisplacement(vec3 pos) {
     float flow = uTime * 0.22 + uScrollProgress * 1.4;
     float n1 = snoise(pos * uDistortion + vec3(flow * 0.4, -flow * 0.25, flow * 0.3));
-    float n2 = snoise(pos * (uDistortion * 2.15) - vec3(flow * 0.35, flow * 0.45, -flow * 0.2)) * 0.35;
-    return (n1 + n2) * uNoiseStrength;
+    float ripple = sin(pos.x * 3.2 + flow) * cos(pos.y * 3.2 - flow * 0.7) * 0.14;
+    return (n1 + ripple) * uNoiseStrength;
   }
 
   void main() {

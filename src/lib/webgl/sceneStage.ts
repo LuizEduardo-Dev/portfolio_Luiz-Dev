@@ -44,11 +44,12 @@ type RingUniforms = {
   uColorLight: THREE.IUniform<THREE.Vector3>;
 };
 
-const MAX_DPR = 1.5;
+const MAX_DPR = 1.25;
 const MAX_DELTA = 0.05;
 const POINTER_LERP = 0.05;
 const POINTER_CAM_SHIFT = 0.22;
-const CORE_SUBDIVISION = 28; // Entre 24 e 32 para fluidez em GPUs integradas.
+// 20 * (14 + 1)^2 = 4.500 triângulos: suave com recálculo de normais e leve em GPUs integradas.
+const CORE_SUBDIVISION = 14;
 
 function readToken(style: CSSStyleDeclaration, name: string): THREE.Vector3 {
   const hex = style.getPropertyValue(name).trim().replace('#', '');
@@ -73,7 +74,7 @@ export function createSceneStage({
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: window.devicePixelRatio <= 1,
       alpha: true,
       powerPreference: 'high-performance',
     });
@@ -146,8 +147,8 @@ export function createSceneStage({
     uColorAccent: { value: colorAccent },
     uColorLight: { value: colorLight },
   };
-  const ringInnerGeo = new THREE.TorusGeometry(1.78, 0.0045, 8, 96);
-  const ringOuterGeo = new THREE.TorusGeometry(2.18, 0.0035, 8, 96);
+  const ringInnerGeo = new THREE.TorusGeometry(1.78, 0.0045, 6, 64);
+  const ringOuterGeo = new THREE.TorusGeometry(2.18, 0.0035, 6, 64);
   const ringMaterial = new THREE.ShaderMaterial({
     uniforms: ringUniforms,
     vertexShader: ringVertex,
