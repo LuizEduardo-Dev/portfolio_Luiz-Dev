@@ -4,6 +4,7 @@
  */
 
 export const DURATION = {
+  instant: 0.14,
   fast: 0.3,
   base: 0.6,
   slow: 1,
@@ -43,5 +44,6 @@ export const STAGGER = {
 export const INTERACTION = {
   tiltMax: 3,
   magneticStrength: 0.3,
+  magneticInnerRatio: 0.45,
   parallaxSpeed: 12,
 } as const;

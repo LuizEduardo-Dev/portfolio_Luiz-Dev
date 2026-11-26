@@ -42,8 +42,9 @@ export const HeroContent: React.FC = () => {
         />
         <button
           ref={ctaRef}
+          data-cursor="magnetic"
           onClick={handleScrollToProjects}
-          className="mt-12 inline-flex items-center h-12 rounded-full pl-6 pr-4 bg-blue-500 hover:bg-blue-300 hover:text-bg text-text font-medium transition-colors cursor-pointer"
+          className="mt-12 inline-flex items-center h-12 rounded-full pl-6 pr-4 bg-blue-500 hover:bg-blue-300 hover:text-bg text-text font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
         >
           <span>{t.heroCta}</span>
           <ChevronRight className="ml-1 size-5" />
