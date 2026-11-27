@@ -12,6 +12,8 @@ export const PROJECTS: readonly Project[] = [
     title: 'Sonin Links',
     year: '2026',
     status: 'live',
+    coverImage: '/projects/sonin-links.png',
+    previewVideo: '/projects/sonin-links.mp4',
     category: {
       pt: 'WEB APP // OFERTAS & CURADORIA',
       en: 'WEB APP // DEALS & CURATION',
