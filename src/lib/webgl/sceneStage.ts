@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { readCssColorToken } from '@/lib/utils/color';
 import type { SceneRigState } from './rig';
 import {
   coreFragment,
@@ -51,16 +52,6 @@ const POINTER_CAM_SHIFT = 0.22;
 // 20 * (14 + 1)^2 = 4.500 triângulos: suave com recálculo de normais e leve em GPUs integradas.
 const CORE_SUBDIVISION = 14;
 
-function readToken(style: CSSStyleDeclaration, name: string): THREE.Vector3 {
-  const hex = style.getPropertyValue(name).trim().replace('#', '');
-  const value = parseInt(hex, 16);
-  return new THREE.Vector3(
-    ((value >> 16) & 255) / 255,
-    ((value >> 8) & 255) / 255,
-    (value & 255) / 255,
-  );
-}
-
 /**
  * Stage 3D persistente em Three.js puro:
  * Núcleo procedural + shell geodésico wireframe + 2 anéis orbitais.
@@ -95,11 +86,11 @@ export function createSceneStage({
   );
 
   const style = getComputedStyle(document.documentElement);
-  const colorBg = readToken(style, '--bg');
-  const colorDeep = readToken(style, '--blue-900');
-  const colorMid = readToken(style, '--blue-700');
-  const colorAccent = readToken(style, '--blue-500');
-  const colorLight = readToken(style, '--blue-300');
+  const colorBg = readCssColorToken(style, '--bg');
+  const colorDeep = readCssColorToken(style, '--blue-900');
+  const colorMid = readCssColorToken(style, '--blue-700');
+  const colorAccent = readCssColorToken(style, '--blue-500');
+  const colorLight = readCssColorToken(style, '--blue-300');
 
   // 1. Núcleo procedural (Icosahedron detail 28 + Vertex/Fragment GLSL próprios)
   const coreUniforms: CoreUniforms = {
