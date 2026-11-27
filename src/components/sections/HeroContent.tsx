@@ -5,21 +5,19 @@ import { useLenis } from 'lenis/react';
 import { SplitReveal } from '@/components/animations/SplitReveal';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMagnetic } from '@/lib/motion/hooks/useMagnetic';
-import { DURATION } from '@/lib/motion/tokens';
+import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
+import { scrollToPosition } from '@/lib/utils/scrollNavigation';
 
 export const HeroContent: React.FC = () => {
   const { t } = useLanguage();
   const lenis = useLenis();
+  const reduced = useReducedMotion();
   const ctaRef = useRef<HTMLButtonElement>(null);
   useMagnetic(ctaRef);
 
   const handleScrollToProjects = (e: React.MouseEvent) => {
     e.preventDefault();
-    lenis?.scrollTo('#projects', {
-      offset: 0,
-      duration: DURATION.hero,
-      easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
-    });
+    scrollToPosition(lenis, '#projects', reduced);
   };
 
   return (

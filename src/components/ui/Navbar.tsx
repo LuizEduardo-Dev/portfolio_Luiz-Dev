@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
 import { useLenis } from 'lenis/react';
 import { gsap } from '@/lib/gsap';
 import { Magnetic } from '@/components/animations/Magnetic';
@@ -11,14 +10,8 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
 import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
 import { DISTANCE, DURATION, EASE, STAGGER } from '@/lib/motion/tokens';
-
-type NavKey = 'projects' | 'about' | 'contact';
-
-const NAV_ITEMS: ReadonlyArray<{ key: NavKey; index: string }> = [
-  { key: 'projects', index: '01' },
-  { key: 'about', index: '02' },
-  { key: 'contact', index: '03' },
-];
+import { saveScrollTarget, scrollToPosition } from '@/lib/utils/scrollNavigation';
+import { NAV_ITEMS, NavPanel, type NavKey } from './NavPanel';
 
 const SCROLL_THRESHOLD = 32;
 
@@ -42,32 +35,11 @@ export function Navbar() {
 
   const scrollToTarget = useCallback(
     (target: NavKey | 'top') => {
-      if (target === 'top') {
-        if (lenis && !reduced) {
-          lenis.scrollTo(0, { duration: DURATION.hero });
-        } else {
-          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-        }
-        return;
-      }
-
-      const selector = `#${target}`;
-      if (lenis && !reduced) {
-        lenis.scrollTo(selector, {
-          offset: 0,
-          duration: DURATION.hero,
-          easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
-        });
-      } else {
-        document.querySelector(selector)?.scrollIntoView({
-          behavior: reduced ? 'auto' : 'smooth',
-        });
-      }
+      scrollToPosition(lenis, target === 'top' ? 0 : `#${target}`, reduced);
     },
     [lenis, reduced],
   );
 
-  // Detecta scroll para dar contraste sutil à topbar.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
     onScroll();
@@ -75,7 +47,6 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Detecta seção ativa na Home via IntersectionObserver.
   useEffect(() => {
     if (pathname !== '/') {
       setActiveSection(null);
@@ -90,9 +61,7 @@ export function Navbar() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id as NavKey);
-          }
+          if (entry.isIntersecting) setActiveSection(entry.target.id as NavKey);
         }
       },
       { rootMargin: '-40% 0px -45% 0px' },
@@ -102,7 +71,6 @@ export function Navbar() {
     return () => observer.disconnect();
   }, [pathname]);
 
-  // Fecha o menu com Escape e devolve foco ao botão.
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -115,7 +83,6 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
-  // Animação de abertura/fechamento do painel com GSAP e suporte a reduced-motion.
   useMotionContext(
     scopeRef,
     ({ full }) => {
@@ -131,10 +98,7 @@ export function Navbar() {
       }
 
       if (!full) {
-        gsap.set(backdrop, {
-          autoAlpha: isOpen ? 1 : 0,
-          pointerEvents: isOpen ? 'auto' : 'none',
-        });
+        gsap.set(backdrop, { autoAlpha: isOpen ? 1 : 0, pointerEvents: isOpen ? 'auto' : 'none' });
         gsap.set(panel, {
           autoAlpha: isOpen ? 1 : 0,
           y: 0,
@@ -164,30 +128,14 @@ export function Navbar() {
           .fromTo(
             items,
             { autoAlpha: 0, y: DISTANCE.sm },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: DURATION.base,
-              ease: EASE.out,
-              stagger: STAGGER.tight,
-            },
+            { autoAlpha: 1, y: 0, duration: DURATION.base, ease: EASE.out, stagger: STAGGER.tight },
             0.08,
           );
       } else {
-        tl.to(
-          items,
-          { autoAlpha: 0, y: -DISTANCE.sm / 2, duration: DURATION.instant, ease: EASE.inOut },
-          0,
-        )
+        tl.to(items, { autoAlpha: 0, y: -DISTANCE.sm / 2, duration: DURATION.instant, ease: EASE.inOut }, 0)
           .to(
             panel,
-            {
-              autoAlpha: 0,
-              y: -DISTANCE.sm,
-              scale: 0.98,
-              duration: DURATION.fast,
-              ease: EASE.inOut,
-            },
+            { autoAlpha: 0, y: -DISTANCE.sm, scale: 0.98, duration: DURATION.fast, ease: EASE.inOut },
             0.04,
           )
           .to(backdrop, { autoAlpha: 0, duration: DURATION.fast, ease: EASE.inOut }, 0.04)
@@ -236,7 +184,7 @@ export function Navbar() {
       pendingScrollRef.current = key;
       setIsOpen(false);
     } else {
-      sessionStorage.setItem('scroll_target', key);
+      saveScrollTarget(key);
       setIsOpen(false);
       router.push('/', { scroll: false });
     }
@@ -291,30 +239,11 @@ export function Navbar() {
                 className="inline-flex h-10 items-center gap-3 rounded-full border border-line bg-surface/80 pl-4 pr-3.5 font-mono text-[11px] tracking-[0.2em] text-text backdrop-blur-xl transition-colors hover:border-blue-500/60 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 cursor-pointer"
               >
                 <span>{isOpen ? t.navUi.close : t.navUi.menu}</span>
-                <span
-                  aria-hidden="true"
-                  className="grid grid-cols-2 gap-[3px]"
-                >
-                  <span
-                    className={`h-1 w-1 rounded-full transition-colors ${
-                      isOpen ? 'bg-blue-300' : 'bg-text'
-                    }`}
-                  />
-                  <span
-                    className={`h-1 w-1 rounded-full transition-colors ${
-                      isOpen ? 'bg-text-muted/40' : 'bg-blue-300'
-                    }`}
-                  />
-                  <span
-                    className={`h-1 w-1 rounded-full transition-colors ${
-                      isOpen ? 'bg-text-muted/40' : 'bg-blue-300'
-                    }`}
-                  />
-                  <span
-                    className={`h-1 w-1 rounded-full transition-colors ${
-                      isOpen ? 'bg-blue-300' : 'bg-text'
-                    }`}
-                  />
+                <span aria-hidden="true" className="grid grid-cols-2 gap-[3px]">
+                  <span className={`h-1 w-1 rounded-full transition-colors ${isOpen ? 'bg-blue-300' : 'bg-text'}`} />
+                  <span className={`h-1 w-1 rounded-full transition-colors ${isOpen ? 'bg-text-muted/40' : 'bg-blue-300'}`} />
+                  <span className={`h-1 w-1 rounded-full transition-colors ${isOpen ? 'bg-text-muted/40' : 'bg-blue-300'}`} />
+                  <span className={`h-1 w-1 rounded-full transition-colors ${isOpen ? 'bg-blue-300' : 'bg-text'}`} />
                 </span>
               </button>
             </Magnetic>
@@ -322,74 +251,18 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Backdrop para fechamento ao clicar fora */}
-      <div
-        ref={backdropRef}
-        aria-hidden="true"
-        onClick={handleClose}
-        className="pointer-events-none fixed inset-0 z-40 bg-bg/70 opacity-0 backdrop-blur-sm"
+      <NavPanel
+        isOpen={isOpen}
+        lang={lang}
+        activeSection={activeSection}
+        indexLabel={t.navUi.index}
+        systemOnline={t.systemOnline}
+        navLabels={t.nav}
+        backdropRef={backdropRef}
+        panelRef={panelRef}
+        onClose={handleClose}
+        onNavClick={handleNavClick}
       />
-
-      {/* Painel de navegação */}
-      <nav
-        id="site-nav-panel"
-        ref={panelRef}
-        aria-label={t.navUi.index}
-        aria-hidden={!isOpen}
-        className="pointer-events-none fixed right-6 top-20 z-50 w-[calc(100vw-3rem)] max-w-md rounded-2xl border border-line bg-surface/95 p-6 opacity-0 shadow-2xl backdrop-blur-2xl lg:right-12"
-      >
-        <div className="nav-panel-item mb-6 flex items-center justify-between border-b border-line/80 pb-4 font-mono text-[11px] tracking-[0.2em] text-text-muted">
-          <span>00 // {t.navUi.index}</span>
-          <span className="inline-flex items-center gap-2 text-blue-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-            2026
-          </span>
-        </div>
-
-        <ul className="space-y-1">
-          {NAV_ITEMS.map(({ key, index }) => {
-            const isActive = activeSection === key;
-            return (
-              <li key={key} className="nav-panel-item">
-                <a
-                  href={`/#${key}`}
-                  tabIndex={isOpen ? 0 : -1}
-                  onClick={(e) => handleNavClick(e, key)}
-                  className="group flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-blue-500"
-                >
-                  <span className="flex items-baseline gap-4">
-                    <span className="font-mono text-xs text-blue-300">{index}</span>
-                    <span
-                      className={`text-2xl font-medium tracking-tight transition-colors md:text-3xl ${
-                        isActive ? 'text-text' : 'text-text/80 group-hover:text-text'
-                      }`}
-                    >
-                      {t.nav[key]}
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-blue-500"
-                      />
-                    )}
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-5 text-text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-300"
-                    />
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="nav-panel-item mt-6 flex items-center justify-between border-t border-line/80 pt-4 font-mono text-[11px] text-text-muted">
-          <span>{t.systemOnline}</span>
-          <span className="uppercase">{lang}</span>
-        </div>
-      </nav>
     </div>
   );
 }

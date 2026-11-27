@@ -9,6 +9,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
 import { useReducedMotion } from '@/lib/motion/hooks/useReducedMotion';
 import { DISTANCE, DURATION, EASE } from '@/lib/motion/tokens';
+import { scrollToPosition } from '@/lib/utils/scrollNavigation';
 
 export function BackToTop() {
   const { t } = useLanguage();
@@ -44,14 +45,7 @@ export function BackToTop() {
   });
 
   const handleScrollToTop = () => {
-    if (lenis && !reduced) {
-      lenis.scrollTo(0, {
-        duration: DURATION.hero,
-        easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
-      });
-    } else {
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    }
+    scrollToPosition(lenis, 0, reduced);
   };
 
   return (

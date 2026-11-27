@@ -1,21 +1,15 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
-import { ArrowUpRight, Cpu, Github, Linkedin, Mail, Radio, ShieldCheck, Terminal } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowUpRight, Github, Linkedin, Mail, Radio, ShieldCheck, Terminal } from 'lucide-react';
 import { gsap } from '@/lib/gsap';
 import { Magnetic } from '@/components/animations/Magnetic';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
 import { CAMERA_PITCH, DISTANCE, DURATION, EASE, SCROLL, STAGGER } from '@/lib/motion/tokens';
-
-interface SocialNodeProps {
-  href: string;
-  icon: ReactNode;
-  label: string;
-  address: string;
-  status: string;
-}
+import { ContactFooter } from './contact/ContactFooter';
+import { SocialNode } from './contact/SocialNode';
 
 export function Contact() {
   const containerRef = useRef<HTMLElement>(null);
@@ -25,7 +19,6 @@ export function Contact() {
     const container = containerRef.current;
     if (!container || !full) return;
 
-    // Transição 3D "Camera Pitch" (About -> Contact) em sincronia com o Ato 5 do Stage 3D.
     if (!mobile) {
       gsap.fromTo(
         '.contact-stage',
@@ -61,11 +54,7 @@ export function Contact() {
       duration: DURATION.base,
       ease: EASE.out,
       stagger: STAGGER.base,
-      scrollTrigger: {
-        trigger: container,
-        start: 'top 75%',
-        once: true,
-      },
+      scrollTrigger: { trigger: container, start: 'top 75%', once: true },
     });
   });
 
@@ -84,7 +73,6 @@ export function Contact() {
         />
 
         <div className="mt-8 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Esquerda: status, descrição e CTA protegido do WhatsApp */}
           <div className="flex h-full flex-col justify-between lg:col-span-5">
             <div>
               <div className="contact-reveal mb-6 inline-flex items-center gap-3 rounded-full border border-line bg-surface/80 px-4 py-2 font-mono text-[11px] tracking-[0.18em] text-text-muted backdrop-blur-md">
@@ -132,7 +120,6 @@ export function Contact() {
             </div>
           </div>
 
-          {/* Direita: canais diretos */}
           <div className="flex flex-col gap-4 lg:col-span-7">
             <div className="contact-reveal flex items-center justify-between border-b border-line/70 pb-3 font-mono text-[11px] tracking-[0.18em] text-text-muted uppercase">
               <span className="flex items-center gap-2">
@@ -175,49 +162,11 @@ export function Contact() {
         </div>
       </div>
 
-      {/* Footer industrial */}
-      <footer className="relative z-10 mx-auto mt-20 flex w-full max-w-6xl flex-col items-center justify-between gap-4 border-t border-line/70 pt-8 font-mono text-[11px] tracking-[0.14em] text-text-muted md:flex-row">
-        <div className="flex items-center gap-2">
-          <Cpu aria-hidden="true" size={14} className="text-blue-300" />
-          <span>{t.contactUi.footerRole}</span>
-        </div>
-        <span>{t.contactUi.footerBuilt}</span>
-        <span className="text-blue-300">{t.contactUi.footerStatus}</span>
-      </footer>
-    </section>
-  );
-}
-
-function SocialNode({ href, icon, label, address, status }: SocialNodeProps) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="contact-reveal group flex items-center justify-between rounded-2xl border border-line bg-surface/75 p-5 backdrop-blur-xl transition-colors duration-300 hover:border-blue-500/45 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
-    >
-      <div className="flex items-center gap-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface-2 text-text-muted transition-colors group-hover:border-blue-500/40 group-hover:text-blue-300">
-          {icon}
-        </div>
-        <div className="flex flex-col">
-          <div className="flex items-center gap-3">
-            <span className="text-lg font-medium tracking-tight text-text transition-colors group-hover:text-blue-300 md:text-xl">
-              {label}
-            </span>
-            <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-text-muted">
-              {status}
-            </span>
-          </div>
-          <span className="mt-0.5 font-mono text-xs text-text-muted">{address}</span>
-        </div>
-      </div>
-
-      <ArrowUpRight
-        aria-hidden="true"
-        size={18}
-        className="text-text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-300"
+      <ContactFooter
+        role={t.contactUi.footerRole}
+        built={t.contactUi.footerBuilt}
+        status={t.contactUi.footerStatus}
       />
-    </a>
+    </section>
   );
 }

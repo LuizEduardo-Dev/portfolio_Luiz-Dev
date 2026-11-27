@@ -10,7 +10,9 @@ import { TransitionLink } from '@/components/animations/TransitionLink';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMotionContext } from '@/lib/motion/hooks/useMotionContext';
 import { DISTANCE, DURATION, EASE, STAGGER } from '@/lib/motion/tokens';
-import type { CaseStudyItem, Project } from '@/types/project';
+import { saveScrollTarget } from '@/lib/utils/scrollNavigation';
+import type { Project } from '@/types/project';
+import { CaseStudyGrid } from './projects/CaseStudyGrid';
 
 interface CaseStudyViewProps {
   project: Project;
@@ -36,46 +38,18 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
       stagger: STAGGER.base,
     });
 
-    const blocks = gsap.utils.toArray<HTMLElement>('.cs-section', container);
-    blocks.forEach((block) => {
+    gsap.utils.toArray<HTMLElement>('.cs-section', container).forEach((block) => {
       gsap.from(block, {
         autoAlpha: 0,
         y: DISTANCE.md,
         duration: DURATION.base,
         ease: EASE.out,
-        scrollTrigger: {
-          trigger: block,
-          start: 'top 85%',
-          once: true,
-        },
+        scrollTrigger: { trigger: block, start: 'top 85%', once: true },
       });
     });
   });
 
   if (!cs) return null;
-
-  const renderCards = (items: readonly CaseStudyItem[]) => (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-      {items.map((item, idx) => (
-        <article
-          key={item.title.pt}
-          className="flex flex-col justify-between rounded-2xl border border-line bg-surface/80 p-6 transition-colors hover:border-blue-500/40"
-        >
-          <div>
-            <span className="font-mono text-[11px] tracking-[0.2em] text-blue-300">
-              {String(idx + 1).padStart(2, '0')}
-            </span>
-            <h3 className="mt-3 text-xl font-medium tracking-tight text-text">
-              {item.title[lang]}
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-text-muted md:text-base">
-              {item.detail[lang]}
-            </p>
-          </div>
-        </article>
-      ))}
-    </div>
-  );
 
   return (
     <div ref={containerRef} className="relative min-h-screen w-full bg-bg pb-28 pt-28 md:pt-36">
@@ -86,13 +60,12 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 md:px-12">
-        {/* Navegação de retorno */}
         <div className="cs-hero-item mb-10">
           <Magnetic strength={0.18}>
             <TransitionLink
               href="/"
               scroll={false}
-              onClick={() => sessionStorage.setItem('scroll_target', 'projects')}
+              onClick={() => saveScrollTarget('projects')}
               className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-4 py-2 font-mono text-xs tracking-[0.16em] text-text-muted uppercase transition-colors hover:border-blue-500/50 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
             >
               <ArrowLeft aria-hidden="true" size={14} />
@@ -101,7 +74,6 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
           </Magnetic>
         </div>
 
-        {/* Hero do Case Study */}
         <header className="border-b border-line/70 pb-12">
           <div className="cs-hero-item mb-4 flex flex-wrap items-center gap-3 font-mono text-xs tracking-[0.22em] text-blue-300 uppercase">
             <span>{t.caseStudyUi.tag}</span>
@@ -120,7 +92,6 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
             {project.summary[lang]}
           </p>
 
-          {/* Ações & Metadados */}
           <div className="cs-hero-item mt-8 flex flex-wrap items-center justify-between gap-6">
             <div className="flex flex-wrap items-center gap-3">
               {project.liveUrl && (
@@ -165,7 +136,6 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
           </div>
         </header>
 
-        {/* Métricas de Engenharia */}
         <dl className="cs-hero-item mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cs.metrics.map((metric) => (
             <div
@@ -182,7 +152,6 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
           ))}
         </dl>
 
-        {/* Preview Visual (imagem oficial ou mockup limpo) */}
         {project.coverImage && (
           <div className="cs-section relative mt-12 aspect-[16/9] w-full overflow-hidden rounded-3xl border border-line bg-surface">
             <Image
@@ -195,7 +164,6 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
           </div>
         )}
 
-        {/* 01. Objetivo & Contexto */}
         <section className="cs-section mt-20">
           <span className="font-mono text-xs tracking-[0.22em] text-blue-300 uppercase">
             {t.caseStudyUi.overviewLabel}
@@ -208,41 +176,27 @@ export function CaseStudyView({ project }: CaseStudyViewProps) {
           </p>
         </section>
 
-        {/* 02. Arquitetura */}
-        <section className="cs-section mt-20">
-          <div className="mb-8 flex items-center gap-2 font-mono text-xs tracking-[0.22em] text-blue-300 uppercase">
-            <Layers aria-hidden="true" size={14} />
-            <span>{t.caseStudyUi.architectureLabel}</span>
-          </div>
-          <h2 className="mb-8 text-3xl font-medium tracking-tight text-text md:text-4xl">
-            {t.caseStudyUi.architectureTitle}
-          </h2>
-          {renderCards(cs.architecture)}
-        </section>
-
-        {/* 03. Desafios Técnicos */}
-        <section className="cs-section mt-20">
-          <div className="mb-8 flex items-center gap-2 font-mono text-xs tracking-[0.22em] text-blue-300 uppercase">
-            <Cpu aria-hidden="true" size={14} />
-            <span>{t.caseStudyUi.challengesLabel}</span>
-          </div>
-          <h2 className="mb-8 text-3xl font-medium tracking-tight text-text md:text-4xl">
-            {t.caseStudyUi.challengesTitle}
-          </h2>
-          {renderCards(cs.challenges)}
-        </section>
-
-        {/* 04. Decisões de Engenharia */}
-        <section className="cs-section mt-20">
-          <div className="mb-8 flex items-center gap-2 font-mono text-xs tracking-[0.22em] text-blue-300 uppercase">
-            <ShieldCheck aria-hidden="true" size={14} />
-            <span>{t.caseStudyUi.decisionsLabel}</span>
-          </div>
-          <h2 className="mb-8 text-3xl font-medium tracking-tight text-text md:text-4xl">
-            {t.caseStudyUi.decisionsTitle}
-          </h2>
-          {renderCards(cs.decisions)}
-        </section>
+        <CaseStudyGrid
+          icon={<Layers aria-hidden="true" size={14} />}
+          label={t.caseStudyUi.architectureLabel}
+          title={t.caseStudyUi.architectureTitle}
+          items={cs.architecture}
+          lang={lang}
+        />
+        <CaseStudyGrid
+          icon={<Cpu aria-hidden="true" size={14} />}
+          label={t.caseStudyUi.challengesLabel}
+          title={t.caseStudyUi.challengesTitle}
+          items={cs.challenges}
+          lang={lang}
+        />
+        <CaseStudyGrid
+          icon={<ShieldCheck aria-hidden="true" size={14} />}
+          label={t.caseStudyUi.decisionsLabel}
+          title={t.caseStudyUi.decisionsTitle}
+          items={cs.decisions}
+          lang={lang}
+        />
       </div>
     </div>
   );
