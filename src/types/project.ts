@@ -1,14 +1,44 @@
 export type Language = 'pt' | 'en';
 
+export interface LocalizedText {
+  pt: string;
+  en: string;
+}
+
+export type ProjectStatus = 'live' | 'development';
+
+export interface CaseStudyItem {
+  title: LocalizedText;
+  detail: LocalizedText;
+}
+
+export interface CaseStudyMetric {
+  label: string;
+  value: LocalizedText;
+}
+
+export interface ProjectCaseStudy {
+  overview: LocalizedText;
+  metrics: readonly CaseStudyMetric[];
+  architecture: readonly CaseStudyItem[];
+  challenges: readonly CaseStudyItem[];
+  decisions: readonly CaseStudyItem[];
+}
+
 export interface Project {
   id: number;
+  slug: string;
   title: string;
-  descPt: string;
-  descEn: string;
-  tech: string[];
-  image: string;
-  link?: string;
-  comingSoon?: boolean;
+  year: string;
+  status: ProjectStatus;
+  category: LocalizedText;
+  summary: LocalizedText;
+  tech: readonly string[];
+  coverImage?: string;
+  previewVideo?: string;
+  repoUrl?: string;
+  liveUrl?: string;
+  caseStudy?: ProjectCaseStudy;
 }
 
 export interface ProjectCardProps {
